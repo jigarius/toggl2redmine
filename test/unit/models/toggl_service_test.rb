@@ -31,7 +31,7 @@ class TogglServiceTest < ActiveSupport::TestCase
       .returns(mock_response)
 
     subject = TogglService.new(TOGGL_API_KEY)
-    assert_raises(TogglService::Error) { subject.load_time_entries(query) }
+    assert_raises(TogglService::Error) { subject.load_time_entries(**query) }
   end
 
   test '.load_time_entries returns Array of TogglTimeEntry on success' do
@@ -60,12 +60,12 @@ class TogglServiceTest < ActiveSupport::TestCase
         )
 
         assert_equal(TogglService::ENDPOINT, "#{request.uri.scheme}://#{request.uri.host}")
-        assert_equal('/api/v8/time_entries', request.uri.path)
+        assert_equal('/api/v9/me/time_entries', request.uri.path)
       end
       .returns(mock_response)
 
     subject = TogglService.new(TOGGL_API_KEY)
-    result = subject.load_time_entries(query)
+    result = subject.load_time_entries(**query)
 
     # rubocop:disable Layout/LineLength
     expected = [
@@ -110,7 +110,7 @@ class TogglServiceTest < ActiveSupport::TestCase
       .returns(mock_response)
 
     subject = TogglService.new(TOGGL_API_KEY)
-    result = subject.load_time_entries(query)
+    result = subject.load_time_entries(**query)
 
     expected = [
       {
@@ -132,15 +132,34 @@ class TogglServiceTest < ActiveSupport::TestCase
     assert_equal(expected, result)
   end
 
+  test '.load_time_entries does not filter when workspace ID is nil or 0' do
+    TogglService
+      .any_instance
+      .stubs(:get)
+      .returns(JSON.parse(mock_json_response('time_entries')))
+
+    subject = TogglService.new(TOGGL_API_KEY)
+
+    [nil, 0].each do |workspace_id|
+      result = subject.load_time_entries(
+        start_date: Time.now - 24.hours,
+        end_date: Time.now,
+        workspace_id: workspace_id
+      )
+
+      assert_equal(5, result.length, "Unexpected count for workspace_id: #{workspace_id.inspect}")
+    end
+  end
+
   test '.load_time_entries fails if workspace ID is not numeric' do
     query = {
       start_date: Time.now,
       end_date: Time.now - 24.hours,
-      workspaceId: 'a'
+      workspace_id: 'a'
     }
 
     subject = TogglService.new(TOGGL_API_KEY)
-    assert_raises(ArgumentError) { subject.load_time_entries(query) }
+    assert_raises(ArgumentError) { subject.load_time_entries(**query) }
   end
 
   test '.load_workspaces raises Error on failure' do
@@ -180,7 +199,7 @@ class TogglServiceTest < ActiveSupport::TestCase
         )
 
         assert_equal(TogglService::ENDPOINT, "#{request.uri.scheme}://#{request.uri.host}")
-        assert_equal('/api/v8/workspaces', request.path)
+        assert_equal('/api/v9/workspaces', request.path)
       end
       .returns(mock_response)
 

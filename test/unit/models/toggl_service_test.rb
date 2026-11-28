@@ -3,7 +3,7 @@
 require_relative '../../test_helper'
 require 'base64'
 
-class TogglServiceTest < ActiveSupport::TestCase
+class TogglServiceTest < T2r::TestCase
   TOGGL_API_KEY = 'foobar'
 
   test '::ENDPOINT' do

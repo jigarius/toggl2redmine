@@ -2,7 +2,7 @@
 
 require_relative '../../test_helper'
 
-class TogglMappingTest < T2r::IntegrationTest
+class TogglMappingIntegrationTest < T2r::IntegrationTest
   fixtures :all
 
   def setup

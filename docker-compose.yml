@@ -45,7 +45,7 @@ services:
     volumes:
       - ./.docker/mysql/init:/docker-entrypoint-initdb.d
   node:
-    image: node:16.x-toggl2redmine
+    image: node:22.x-toggl2redmine
     container_name: t2r-6x-node
     platform: linux/x86_64
     hostname: node

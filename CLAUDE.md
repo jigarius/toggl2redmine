@@ -50,7 +50,7 @@ CI (`.github/workflows/validation.yml`, on push and pull request) has two jobs. 
 out Redmine `6.1-stable`, installs its gems on Ruby 3.4 with MySQL 8, then lints with Redmine's own
 Rubocop (same command as `rake lint`) and runs `redmine:plugins:test`; tests still run if linting
 fails. Rubocop targets Ruby 3.2, the oldest Ruby Redmine 6.1 supports. `check_javascript` runs ESLint and
-mocha from `assets.src/` on Node 16.
+mocha from `assets.src/` on Node 22.
 Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disabled).
 
 ## Architecture

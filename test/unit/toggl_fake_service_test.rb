@@ -2,12 +2,12 @@
 
 require_relative '../test_helper'
 
-class FakeTogglServiceTest < T2r::TestCase
+class TogglFakeServiceTest < T2r::TestCase
   test '.load_workspaces returns the given workspaces' do
-    fake = FakeTogglService.new(
+    fake = TogglFakeService.new(
       workspaces: [
-        FakeTogglService.workspace(id: 1, name: 'Toggl2Redmine'),
-        FakeTogglService.workspace(id: 2, name: 'Personal')
+        TogglFakeService.workspace(id: 1, name: 'Toggl2Redmine'),
+        TogglFakeService.workspace(id: 2, name: 'Personal')
       ]
     )
 
@@ -19,9 +19,9 @@ class FakeTogglServiceTest < T2r::TestCase
   end
 
   test '.load_time_entries returns entries parsed by TogglService' do
-    fake = FakeTogglService.new(
+    fake = TogglFakeService.new(
       time_entries: [
-        FakeTogglService.time_entry(
+        TogglFakeService.time_entry(
           id: 101,
           description: '#123 Working on open project',
           start: '2012-11-03 09:00',
@@ -38,7 +38,7 @@ class FakeTogglServiceTest < T2r::TestCase
     assert_equal(1, entries.length)
     entry = entries.first
     assert_equal(101, entry.id)
-    assert_equal(FakeTogglService::DEFAULT_WORKSPACE_ID, entry.wid)
+    assert_equal(TogglFakeService::DEFAULT_WORKSPACE_ID, entry.wid)
     assert_equal(123, entry.issue_id)
     assert_equal('Working on open project', entry.comments)
     assert_equal(25 * 60, entry.duration)
@@ -46,11 +46,11 @@ class FakeTogglServiceTest < T2r::TestCase
   end
 
   test '.load_time_entries only returns entries starting in the date range' do
-    fake = FakeTogglService.new(
+    fake = TogglFakeService.new(
       time_entries: [
-        FakeTogglService.time_entry(id: 101, description: 'Yesterday', start: '2012-11-02 09:00', minutes: 10),
-        FakeTogglService.time_entry(id: 102, description: 'Today', start: '2012-11-03 09:00', minutes: 10),
-        FakeTogglService.time_entry(id: 103, description: 'Tomorrow', start: '2012-11-04 09:00', minutes: 10)
+        TogglFakeService.time_entry(id: 101, description: 'Yesterday', start: '2012-11-02 09:00', minutes: 10),
+        TogglFakeService.time_entry(id: 102, description: 'Today', start: '2012-11-03 09:00', minutes: 10),
+        TogglFakeService.time_entry(id: 103, description: 'Tomorrow', start: '2012-11-04 09:00', minutes: 10)
       ]
     )
 
@@ -63,11 +63,11 @@ class FakeTogglServiceTest < T2r::TestCase
   end
 
   test '.load_time_entries filters by workspace like TogglService' do
-    fake = FakeTogglService.new(
+    fake = TogglFakeService.new(
       time_entries: [
-        FakeTogglService.time_entry(id: 101, description: 'Work', start: '2012-11-03 09:00', minutes: 10,
+        TogglFakeService.time_entry(id: 101, description: 'Work', start: '2012-11-03 09:00', minutes: 10,
                                     workspace_id: 1),
-        FakeTogglService.time_entry(id: 102, description: 'Hobby', start: '2012-11-03 10:00', minutes: 10,
+        TogglFakeService.time_entry(id: 102, description: 'Hobby', start: '2012-11-03 10:00', minutes: 10,
                                     workspace_id: 2)
       ]
     )
@@ -82,9 +82,9 @@ class FakeTogglServiceTest < T2r::TestCase
   end
 
   test '.time_entry without minutes is a running timer' do
-    fake = FakeTogglService.new(
+    fake = TogglFakeService.new(
       time_entries: [
-        FakeTogglService.time_entry(id: 101, description: 'Still going', start: '2012-11-03 09:00', minutes: nil)
+        TogglFakeService.time_entry(id: 101, description: 'Still going', start: '2012-11-03 09:00', minutes: nil)
       ]
     )
 

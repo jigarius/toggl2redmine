@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
-# A TogglService that never talks to Toggl.
+# A TogglService that never talks to Toggl, for tests.
 #
-# Only the HTTP request is replaced: the fake answers with data shaped like
-# Toggl Track API v9 responses, and the real TogglService turns it into
-# TogglWorkspace and TogglTimeEntry objects, exactly as in production.
+# It returns the data given by the test, shaped like Toggl Track API v9
+# responses. TogglService then turns it into TogglWorkspace and
+# TogglTimeEntry objects, exactly as it does with data from Toggl.
 #
 # Example:
 #
-#   fake = FakeTogglService.new(
+#   fake = TogglFakeService.new(
 #     workspaces: [
-#       FakeTogglService.workspace(id: 9001, name: 'Toggl2Redmine')
+#       TogglFakeService.workspace(id: 9001, name: 'Toggl2Redmine')
 #     ],
 #     time_entries: [
-#       FakeTogglService.time_entry(
+#       TogglFakeService.time_entry(
 #         id: 101,
 #         description: "##{issue.id} Working on open project",
 #         start: '2012-11-03 09:00',
@@ -21,7 +21,7 @@
 #       )
 #     ]
 #   )
-class FakeTogglService < TogglService
+class TogglFakeService < TogglService
   DEFAULT_WORKSPACE_ID = 9001
 
   # Builds a workspace, as returned by GET /api/v9/workspaces.
@@ -50,35 +50,30 @@ class FakeTogglService < TogglService
   end
 
   def initialize(workspaces: [], time_entries: [])
-    super('fake-toggl-api-token')
+    super()
 
     @workspaces = workspaces
     @time_entries = time_entries
   end
 
-  private
-
-  # Answers the requests that TogglService makes, instead of calling Toggl.
-  def get(path, data = nil)
-    response =
-      case path
-      when '/api/v9/workspaces'
-        @workspaces
-      when '/api/v9/me/time_entries'
-        time_entries_starting_between(data[:start_date], data[:end_date])
-      else
-        raise ArgumentError, "FakeTogglService cannot answer GET #{path}"
-      end
-
-    # Round-trip through JSON, so callers get a fresh copy with string keys,
-    # just like a parsed Toggl response.
-    JSON.parse(response.to_json)
-  end
+  protected
 
   # Like Toggl, only returns entries that start within the given range.
-  def time_entries_starting_between(start_date, end_date)
-    range = Time.zone.parse(start_date)..Time.zone.parse(end_date)
+  def fetch_time_entries(start_date:, end_date:)
+    range = start_date..end_date
+    entries = @time_entries.select { |entry| range.cover?(Time.zone.parse(entry['start'])) }
 
-    @time_entries.select { |entry| range.cover?(Time.zone.parse(entry['start'])) }
+    copy(entries)
+  end
+
+  def fetch_workspaces
+    copy(@workspaces)
+  end
+
+  private
+
+  # Returns a fresh copy with string keys, just like a parsed Toggl response.
+  def copy(data)
+    JSON.parse(data.to_json)
   end
 end

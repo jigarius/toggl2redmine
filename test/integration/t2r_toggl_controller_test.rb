@@ -372,10 +372,10 @@ class T2rTogglControllerTest < T2r::IntegrationTest
     )
   end
 
-  test 'use_fake_toggl_service makes the controllers use the fake' do
-    use_fake_toggl_service(
-      FakeTogglService.new(
-        workspaces: [FakeTogglService.workspace(id: 9001, name: 'Toggl2Redmine')]
+  test 'use_toggl_service makes the controllers use the given service' do
+    use_toggl_service(
+      TogglFakeService.new(
+        workspaces: [TogglFakeService.workspace(id: 9001, name: 'Toggl2Redmine')]
       )
     )
 

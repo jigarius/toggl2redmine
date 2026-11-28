@@ -75,7 +75,11 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
   - `t2r_toggl#read_time_entries` / `read_workspaces` proxy Toggl via `TogglService`.
   - `t2r_redmine#read_time_entries` returns the user's existing Redmine entries.
 - Models in `app/models/` are mostly plain `ActiveModel` objects, not tables:
-  - `TogglService` – raw `Net::HTTP` client for Toggl API v8 (basic auth with the token).
+  - `TogglService` – the interface: `load_time_entries` / `load_workspaces` validate, filter by
+    workspace and parse into `TogglTimeEntry` / `TogglWorkspace`. Subclasses only implement the raw
+    `fetch_time_entries` / `fetch_workspaces` (hashes shaped like Toggl v9). `TogglService::Error`
+    is shared. `TogglApiService` is the real one (`Net::HTTP`, Toggl Track API v9, basic auth with
+    the token); controllers get it from `T2rBaseController#toggl_service`.
   - `TogglTimeEntry` – parses the Toggl description (`#123 comment` or `Tracker #123 comment`) into
     `issue_id` and `comments`; status is `running` (negative duration), `imported` (has a
     mapping), or `pending`.
@@ -103,9 +107,12 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 
 Ruby tests use `T2r::TestCase` / `T2r::IntegrationTest` from `test/test_helper.rb`, which point
 fixtures at the plugin's `test/fixtures/` (including Redmine core tables). No test hits the real
-Toggl API: `TogglService` tests mock `Net::HTTP` with canned bodies from
-`test/fixtures/toggl/*.json`, and controller tests stub `TogglService` methods with Mocha
-(`expects(:load_time_entries)`).
+Toggl API: `TogglApiService` tests mock `Net::HTTP` with canned bodies from
+`test/fixtures/toggl/*.json`; controller tests stub `TogglService` methods with Mocha
+(`expects(:load_time_entries).with(...)`) to check the arguments. For realistic data, use
+`TogglFakeService` (`test/support/`), which returns data built in the test with
+`TogglFakeService.time_entry(...)` / `.workspace(...)`, plugged in with
+`use_toggl_service(fake)`.
 
 ## Translations
 

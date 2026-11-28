@@ -2,16 +2,16 @@
 
 # Redmine's own test helper; this file lives in <redmine>/plugins/toggl2redmine/test.
 require File.expand_path('../../../test/test_helper', __dir__)
-require_relative 'support/fake_toggl_service'
+require_relative 'support/toggl_fake_service'
 
 module T2r
-  # Lets a test replace Toggl with a FakeTogglService.
-  module FakeToggl
+  # Lets a test replace the Toggl service, e.g. with a TogglFakeService.
+  module TogglServiceSwap
     protected
 
-    # Makes the plugin's controllers use the given fake instead of Toggl.
-    def use_fake_toggl_service(fake)
-      T2rBaseController.any_instance.stubs(:toggl_service).returns(fake)
+    # Makes the plugin's controllers use the given TogglService.
+    def use_toggl_service(service)
+      T2rBaseController.any_instance.stubs(:toggl_service).returns(service)
     end
   end
 
@@ -23,7 +23,7 @@ module T2r
   end
 
   class IntegrationTest < Redmine::IntegrationTest
-    include FakeToggl
+    include TogglServiceSwap
 
     self.fixture_table_names = []
     self.fixture_paths = [File.join(Toggl2Redmine.root, 'test', 'fixtures')]

@@ -8,7 +8,7 @@ class T2rBaseController < ApplicationController
   protected
 
   def toggl_service
-    @toggl_service ||= TogglService.new(@toggl_api_token)
+    @toggl_service ||= TogglApiService.new(@toggl_api_token)
   end
 
   # Checks if the current user has a valid Toggl API token.

@@ -11,6 +11,9 @@ Redmine::Plugin.register :toggl2redmine do
   url 'https://github.com/jigarius/toggl2redmine'
   author_url 'https://jigarius.com/'
 
+  # Redmine version the plugin is tested with.
+  requires_redmine version_or_higher: '5.1.0'
+
   # Menu items.
   menu :application_menu,
        :toggl2redmine,

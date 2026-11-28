@@ -89,11 +89,16 @@ lambda do
   # Each sample is [description, start time, minutes].
   samples = []
   start = at.call(today, 9)
+  open_issue = issue.call('Abstract apples').id
   [
     # Same issue and comment, so they are grouped into one Redmine entry.
-    ["##{issue.call('Abstract apples').id} Working on open project", 25],
-    ["##{issue.call('Abstract apples').id} Working on open project", 35],
-    ["##{issue.call('Condition cherries').id} Working on another open project", 45],
+    ["##{open_issue} Working on open project - task 1", 25],
+    ["##{open_issue} Working on open project - task 1", 35],
+    # Same issue, different comments, so they are imported separately.
+    ["##{open_issue} Working on open project - task 2", 45],
+    ["##{open_issue} Working on open project - task 3", 150],
+    # Issue in a project where jsmith's role cannot log time.
+    ["##{issue.call('Condition cherries').id} Working without permission to log time", 45],
     # Issue in a closed project.
     ["##{issue.call('Extract essence').id} Working on closed project", 20],
     # Issue in a project where jsmith is not a member.
@@ -106,9 +111,9 @@ lambda do
   end
 
   # Entries on other days, which must not show up when viewing today.
-  peaches = "##{issue.call('Boil bananas').id} Peel peaches"
-  samples << [peaches, at.call(today - 1, 9), 40]
-  samples << [peaches, at.call(today + 1, 9), 40]
+  other_day = "##{issue.call('Boil bananas').id} Worked on another day, but not today (ignored)"
+  samples << [other_day, at.call(today - 1, 9), 40]
+  samples << [other_day, at.call(today + 1, 9), 40]
 
   # Toggl's free plan allows few API calls per hour, so leave the samples
   # alone if they are already in place, e.g. when reseeding on the same day.

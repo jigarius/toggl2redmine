@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "types": ["mocha", "jquery"],
     "module": "commonjs",
     "strict": false,
     "noImplicitAny": false

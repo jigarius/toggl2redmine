@@ -4,11 +4,15 @@ require "#{Rails.root}/test/test_helper"
 
 module T2r
   class TestCase < ActiveSupport::TestCase
+    # Redmine's test helper declares "fixtures :all" for its own fixtures,
+    # which would otherwise be looked up in the plugin's fixture directory.
+    self.fixture_table_names = []
     self.fixture_path =
       File.join(Toggl2Redmine.root, 'test', 'fixtures')
   end
 
   class IntegrationTest < Redmine::IntegrationTest
+    self.fixture_table_names = []
     self.fixture_path =
       File.join(Toggl2Redmine.root, 'test', 'fixtures')
 

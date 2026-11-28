@@ -12,3 +12,6 @@ assets/javascripts/test
 # Miscellaneous.
 .rails
 .redmine
+
+# Local environment variables (see .env.example).
+.env

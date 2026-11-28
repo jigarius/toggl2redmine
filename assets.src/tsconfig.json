@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "types": ["jquery", "jqueryui"],
+    "lib": ["es2017", "dom"],
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "inlineSourceMap": true,

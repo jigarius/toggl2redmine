@@ -1,4 +1,21 @@
 /**
+ * Extracts a displayable error message from a failed request.
+ *
+ * Plugin endpoints respond with {"errors": ...}, where errors is a string or
+ * an array of strings. Returns null if no short, non-empty message is found,
+ * e.g. when the response is an HTML error page.
+ */
+export function getRequestErrorMessage(xhr?: { responseJSON?: { errors?: unknown } }): string | null {
+  const errors = xhr && xhr.responseJSON ? xhr.responseJSON.errors : undefined
+  const messages = (Array.isArray(errors) ? errors : [errors])
+    .filter((e): e is string => typeof e === 'string')
+    .map((e) => e.trim())
+    .filter((e) => e.length > 0 && e.length <= 200)
+
+  return messages.length > 0 ? messages.join(' ') : null
+}
+
+/**
  * Request Queue.
  *
  * Sequentially executes AJAX requests.

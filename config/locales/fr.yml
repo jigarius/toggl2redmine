@@ -33,6 +33,7 @@ fr:
       ajax_load: 'Impossible de récupérer les données du serveur. Veuillez rafraîchir la page et réessayer.'
       list_empty: "Il n'y a aucun élément à afficher ici."
       project_closed: 'Le projet est fermé.'
+      log_time_not_allowed: "Vous n'êtes pas autorisé à saisir du temps sur ce projet."
       issue_id_missing: 'Please mention the Redmine issue ID in your Toggl task description. Example: #1919 Feed the bunny wabbit.'
       issue_not_found: "Soit cette pétition n'a pas été trouvée dans Redmine soit vous n'y avez pas accès. Assurez-vous que vous utilisez un ID de pétition correct et que vous êtes membre du projet."
       no_entries_selected: 'Veuillez sélectionner les entrées que vous souhaitez importer dans Redmine et réessayer.'

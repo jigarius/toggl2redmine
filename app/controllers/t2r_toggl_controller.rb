@@ -30,6 +30,13 @@ class T2rTogglController < T2rBaseController
           )
         item['issue']['is_closed'] = group.issue.closed?
         item['issue']['path'] = issue_path(group.issue)
+
+        # Mark the entry as invalid right away instead of failing on import.
+        # A closed project already has an error of its own.
+        project = group.issue.project
+        if !project.closed? && !@user.allowed_to?(:log_time, project)
+          item['errors'] << I18n.t('t2r.error.log_time_not_allowed')
+        end
       elsif group.issue
         # Treat issues the user can't view as missing: don't reveal anything
         # about them (e.g. a closed project), and don't offer them for import.

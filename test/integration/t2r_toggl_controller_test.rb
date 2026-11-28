@@ -305,6 +305,32 @@ class T2rTogglControllerTest < T2r::IntegrationTest
     assert_equal(expectation.as_json, @response.parsed_body)
   end
 
+  test ".read_time_entries marks issues as invalid when the user can't log time on the project" do
+    # jsmith is a member of bravo, but his role there can't log time.
+    issue = issues(:bravo_001)
+
+    TogglService
+      .any_instance
+      .stubs(:load_time_entries)
+      .returns([
+                 TogglTimeEntry.new(
+                   id: 246,
+                   wid: 2,
+                   duration: 300,
+                   at: '2021-01-17T21:51:34+00:00',
+                   description: "##{issue.id} Feed bunny"
+                 )
+               ])
+
+    data = { from: '2021-01-17T05:00:00.000Z', till: '2021-01-18T04:59:59.000Z' }
+    get "/toggl2redmine/toggl/time_entries?#{data.to_query}"
+
+    assert_response :success
+    entry = @response.parsed_body["#{issue.id}:feed bunny:pending"]
+    assert_equal(issue.id, entry['issue']['id'], 'The issue is still shown, since jsmith can see it.')
+    assert_equal([I18n.t('t2r.error.log_time_not_allowed')], entry['errors'])
+  end
+
   test '.read_workspaces exposes workspaces as JSON' do
     workspaces = [
       TogglWorkspace.new(id: 1, name: 'Workspace 1'),

@@ -23,4 +23,16 @@ lambda {
     fixture_directory,
     fixture_set_names
   )
+
+  # The fixtures use fixed dates for the tests. Move the sample time entries
+  # to today, since Toggl only serves recent time entries.
+  today = Date.current
+  TimeEntry.find_each do |time_entry|
+    time_entry.update_columns(
+      spent_on: today,
+      tyear: today.year,
+      tmonth: today.month,
+      tweek: today.cweek
+    )
+  end
 }.call

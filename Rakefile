@@ -76,8 +76,13 @@ end
 
 desc 'Dev env info.'
 task :info do
+  # The seeds move the sample time entries to the day of provisioning.
+  query = 'print TimeEntry.joins(:user).where(users: { login: "jsmith" }).maximum(:spent_on)'
+  sample_date = `docker compose exec -T redmine rails runner '#{query}' 2>/dev/null`.strip
+  sample_date = 'unknown (is Redmine running and provisioned?)' if sample_date.empty?
+
   puts <<~INFO
-    Sample time entries exist for john.doe on Nov 03, 2012.
+    Sample time entries exist for jsmith on #{sample_date}.
 
     USERS
     ----------------------------------------------------

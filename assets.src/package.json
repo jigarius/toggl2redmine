@@ -13,7 +13,7 @@
     "type": "git",
     "url": "git@github.com:jigarius/toggl2redmine.git"
   },
-  "author": "Jigar Mehta",
+  "author": "Jigarius",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/jigarius/toggl2redmine/issues"

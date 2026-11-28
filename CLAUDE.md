@@ -117,9 +117,10 @@ Toggl API: `TogglApiService` tests mock `Net::HTTP` with canned bodies from
 `use_toggl_service(fake)`.
 
 Browser tests (`test/system/`) inherit `T2r::SystemTestCase` (`test/application_system_test_case.rb`),
-built on Redmine's `ApplicationSystemTestCase` (Capybara + Selenium). Locally they drive Chromium in
-the `selenium` compose service via Redmine's `SELENIUM_REMOTE_URL` / `CAPYBARA_*` env vars; CI uses
-the runner's Chrome. The browser hits a test server in the same process, so `use_toggl_service`
+built on Redmine's `ApplicationSystemTestCase` (Capybara + Selenium). They drive Chromium in a pinned
+`selenium/standalone-chromium` container (compose service locally, job service in CI) via Redmine's
+`SELENIUM_REMOTE_URL` / `CAPYBARA_*` env vars, never the CI runner's own Chrome (its newer versions
+break Capybara's session reset). The browser hits a test server in the same process, so `use_toggl_service`
 works for them too. Redmine's plain `redmine:plugins:test` includes `test/system`, so run units,
 integration and system as separate tasks. Gotchas: a Toggl row's fields stay disabled until its
 checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`).

@@ -8,7 +8,17 @@ enum Type {
  * Displays a rails-style flash message.
  */
 function message(text: string, type: Type = Type.Notice): void {
-  $('#content').prepend(`<div class="flash t2r ${type}">${text.trim()}</div>`);
+  const html = text.trim()
+
+  // Several requests can fail for the same reason, e.g. when importing many
+  // entries; show each message only once.
+  const normalized = $('<div />').html(html).html()
+  const isShown = $(`#content > .flash.t2r.${type}`)
+    .toArray()
+    .some((el) => el.innerHTML === normalized)
+  if (isShown) return
+
+  $('#content').prepend(`<div class="flash t2r ${type}">${html}</div>`);
 }
 
 export function error(text: string): void {

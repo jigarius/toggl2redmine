@@ -296,7 +296,7 @@ export class RedmineAPIService {
         callback([])
       },
       error: function(xhr: JQuery.jqXHR) {
-        that.handleRequestError('Time entry import')
+        that.handleRequestError('Time entry import', xhr)
         let errors: string[]
 
         try {

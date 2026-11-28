@@ -1,20 +1,19 @@
 # frozen_string_literal: true
 
-require "#{Rails.root}/test/test_helper"
+# Redmine's own test helper; this file lives in <redmine>/plugins/toggl2redmine/test.
+require File.expand_path('../../../test/test_helper', __dir__)
 
 module T2r
   class TestCase < ActiveSupport::TestCase
     # Redmine's test helper declares "fixtures :all" for its own fixtures,
     # which would otherwise be looked up in the plugin's fixture directory.
     self.fixture_table_names = []
-    self.fixture_path =
-      File.join(Toggl2Redmine.root, 'test', 'fixtures')
+    self.fixture_paths = [File.join(Toggl2Redmine.root, 'test', 'fixtures')]
   end
 
   class IntegrationTest < Redmine::IntegrationTest
     self.fixture_table_names = []
-    self.fixture_path =
-      File.join(Toggl2Redmine.root, 'test', 'fixtures')
+    self.fixture_paths = [File.join(Toggl2Redmine.root, 'test', 'fixtures')]
 
     protected
 

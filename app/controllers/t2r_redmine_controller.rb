@@ -25,6 +25,8 @@ class T2rRedmineController < T2rBaseController
           activity: { only: %i[id name] }
         }
       )
+      # Since Redmine 6, hours is a Rational, which JSON renders as e.g. "5/4".
+      item['hours'] = time_entry.hours.to_f
 
       if item['issue']
         item['issue']['is_closed'] = time_entry.issue.closed?

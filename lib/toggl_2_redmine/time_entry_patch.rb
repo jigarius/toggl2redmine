@@ -10,5 +10,3 @@ module Toggl2Redmine
     end
   end
 end
-
-TimeEntry.include Toggl2Redmine::TimeEntryPatch

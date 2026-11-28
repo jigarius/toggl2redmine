@@ -44,10 +44,17 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 
 ### Backend (Ruby, Redmine plugin)
 
-- `init.rb` wraps everything in `Rails.configuration.to_prepare` (needed for Redmine 5's
-  autoloading): it registers the plugin, adds the "Toggl" application menu item, and loads
-  `lib/patches/time_entry.rb` (adds `has_many :toggl_mappings, dependent: :destroy` to Redmine's
-  `TimeEntry`). Keep new patches/requires inside that block and use `require_relative`.
+- `init.rb` registers the plugin, adds the "Toggl" application menu item, and includes
+  `Toggl2Redmine::TimeEntryPatch` into Redmine's `TimeEntry` (adds
+  `has_many :toggl_mappings, dependent: :destroy`).
+  - Do **not** wrap `init.rb` in `Rails.configuration.to_prepare`: Redmine 5.1's
+    `PluginLoader` already runs every plugin's `init.rb` inside `to_prepare` (and again on each
+    code reload). A nested `to_prepare` never runs at boot, so the plugin silently fails to register
+    (no menu, no translations, `redmine:plugins:migrate` says "Plugin toggl2redmine was not found").
+  - `lib/` is autoloaded by Zeitwerk, so file paths must match constants
+    (`lib/toggl_2_redmine/time_entry_patch.rb` → `Toggl2Redmine::TimeEntryPatch`). Apply patches
+    from `init.rb` by constant (`TimeEntry.include ...`), not with `require`, so they are re-applied
+    after reloads. Verify with `rails zeitwerk:check` inside the redmine container.
 - The user's Toggl token lives in a Redmine **user custom field named "Toggl API Token"**, created
   by migrations. `T2rBaseController#validate_user` looks it up by name and redirects to
   `/my/account` if missing; all plugin controllers inherit from it.

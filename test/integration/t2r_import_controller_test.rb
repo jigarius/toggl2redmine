@@ -205,7 +205,40 @@ class T2rImportControllerTest < T2r::IntegrationTest
   end
 
   test ".import shows message if time entries cannot be saved and database doesn't support rollback" do
-    skip
+    data = {
+      toggl_ids: [2001, 2002],
+      time_entry: {
+        activity_id: enumerations(:activity_other).id,
+        comments: 'Saved without a transaction',
+        hours: 2.0,
+        issue_id: issues(:alpha_001).id,
+        spent_on: '2021-01-17'
+      }
+    }
+
+    # Simulate a database without transactions: the block runs as is, so the
+    # time entry stays saved when creating a Toggl mapping fails.
+    ActiveRecord::Base.stubs(:transaction).yields
+    TogglMapping.stubs(:create!).raises(ActiveRecord::ActiveRecordError, 'Lost connection to the database')
+
+    # The controller deletes the time entry that couldn't be rolled back.
+    assert_no_changes('TimeEntry.count') do
+      assert_no_changes('TogglMapping.count') do
+        post '/toggl2redmine/import', params: data
+      end
+    end
+    assert_not TimeEntry.exists?(comments: 'Saved without a transaction')
+
+    assert_response 503
+    assert_equal(
+      {
+        'errors' => [
+          'Lost connection to the database',
+          I18n.t('t2r.text_db_transaction_warning')
+        ]
+      },
+      @response.parsed_body
+    )
   end
 
   test '.import returns 201 response on success' do

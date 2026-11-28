@@ -36,8 +36,7 @@ rake test_ruby TYPE=units    # or TYPE=integration (redmine:plugins:test:<type>)
 rake test_ruby TEST=test/unit/models/toggl_service_test.rb   # single file, path relative to plugin root
 rake test_javascript         # mocha in the node container
 rake lint                    # rubocop + eslint
-rake watch                   # tsc -w: recompile TS into assets/ on change
-rake assets                  # copy assets into Redmine's public/plugin_assets (needed to see changes)
+rake watch                   # esbuild --watch: rebuild the JS bundle on TS change
 rake ssh                     # shell in the redmine container (SERVICE=node for node)
 ```
 
@@ -86,13 +85,13 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 
 ### Frontend (TypeScript)
 
-- Source is in `assets.src/javascripts/` (`t2r.ts` entry + `t2r/*` modules). `tsc` compiles it to
-  `assets/javascripts/`, which **is committed** and is what Redmine serves (loaded as an ES module
-  from `app/views/t2r_import/index.html.erb`). After changing TS, recompile and commit the output.
-- The Docker config sets `mirror_plugins_assets_on_startup: false`, so Redmine serves stale copies
-  in `public/plugin_assets` until `rake assets` runs (`rake provision` does it once). If the page's
-  JS/CSS 404s or a TS change doesn't show up, run `rake assets`. Recreating the redmine container
-  (e.g. `docker compose up` after a config change) also discards the copies.
+- Source is in `assets.src/javascripts/` (`t2r.ts` entry + `t2r/*` modules). `npm run compile`
+  type-checks with `tsc --noEmit` and bundles with esbuild into a single
+  `assets/javascripts/t2r.js`, which **is committed** and loaded as an ES module from
+  `app/views/t2r_import/index.html.erb`. After changing TS, recompile and commit the bundle.
+- Redmine 6 serves plugin assets through Propshaft straight from the plugin's `assets/` dir, under
+  digested names (`t2r-<digest>.js`). Undigested paths 404, which is why the JS must be one bundle
+  (relative `import`s between files would break). There is no asset copying step anymore.
 - The view injects globals the TS relies on: `T2R_REDMINE_API_KEY`, `T2R_TRANSLATIONS`,
   `T2R_BUTTON_ACTIONS`. Frontend strings come from `config/locales/*.yml` keys passed via
   `T2rImportController#translation_hash`, so new user-facing JS strings need a locale key there.

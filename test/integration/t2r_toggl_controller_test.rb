@@ -326,4 +326,23 @@ class T2rTogglControllerTest < T2r::IntegrationTest
     assert_response :success
     assert_equal(expectation, @response.parsed_body)
   end
+
+  test '.read_workspaces passes Toggl errors through to the client' do
+    response = mock
+    response.stubs(:code).returns('403')
+    response.stubs(:body).returns('Incorrect username and/or password')
+
+    TogglService
+      .any_instance
+      .expects(:load_workspaces)
+      .raises(TogglService::Error.new('Toggl error', nil, response))
+
+    get '/toggl2redmine/toggl/workspaces'
+
+    assert_response 403
+    assert_equal(
+      { 'errors' => 'Incorrect username and/or password' },
+      @response.parsed_body
+    )
+  end
 end

@@ -1,8 +1,9 @@
 import * as datetime from "./datetime.js"
 import * as models from "./models.js"
 import * as flash from "./flash.js"
+import * as utils from "./utils.js"
 import {translate as t} from "./i18n.js"
-import {RequestQueue} from "./request.js"
+import {RequestQueue, getRequestErrorMessage} from "./request.js"
 import {TemporaryStorage} from "./storage.js"
 import {TimeEntryActivity} from "./models.js"
 
@@ -102,9 +103,10 @@ export class RedmineAPIService {
     console.debug(`Request succeeded: ${type}`, data)
   }
 
-  handleRequestError(type: string): void {
-    flash.error(t('t2r.error.ajax_load'))
-    console.error(`Request failed: ${type}`)
+  handleRequestError(type: string, xhr?: JQuery.jqXHR): void {
+    const message = getRequestErrorMessage(xhr)
+    flash.error(message ? utils.htmlEntityEncode(message) : t('t2r.error.ajax_load'))
+    console.error(`Request failed: ${type}`, message)
   }
 
   /**
@@ -143,8 +145,8 @@ export class RedmineAPIService {
 
         callback(time_entries);
       },
-      error: () => {
-        that.handleRequestError('Redmine time entries')
+      error: (xhr: JQuery.jqXHR) => {
+        that.handleRequestError('Redmine time entries', xhr)
         callback(null)
       }
     });
@@ -171,8 +173,8 @@ export class RedmineAPIService {
         that._cache.set('redmine.activities', data.time_entry_activities)
         callback(data.time_entry_activities)
       },
-      error: () => {
-        that.handleRequestError('Time entry activities')
+      error: (xhr: JQuery.jqXHR) => {
+        that.handleRequestError('Time entry activities', xhr)
         callback(null)
       }
     });
@@ -208,8 +210,8 @@ export class RedmineAPIService {
       const lastImportDate = datetime.DateTime.fromString(`${lastTimeEntry.spent_on} 00:00:00`)
       callback(lastImportDate)
     }
-    opts.error = () => {
-      that.handleRequestError('Last import date')
+    opts.error = (xhr: JQuery.jqXHR) => {
+      that.handleRequestError('Last import date', xhr)
       callback(null)
     }
 
@@ -238,8 +240,8 @@ export class RedmineAPIService {
         this.handleRequestSuccess('Toggl time entries', time_entries)
         callback(time_entries)
       },
-      error: () => {
-        this.handleRequestError('Toggl time entries')
+      error: (xhr: JQuery.jqXHR) => {
+        this.handleRequestError('Toggl time entries', xhr)
         callback({})
       }
     })
@@ -266,8 +268,8 @@ export class RedmineAPIService {
         that._cache.set('toggl.workspaces', workspaces)
         callback(workspaces)
       },
-      error: () => {
-        that.handleRequestError('Toggl workspaces')
+      error: (xhr: JQuery.jqXHR) => {
+        that.handleRequestError('Toggl workspaces', xhr)
         callback(null)
       }
     })

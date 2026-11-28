@@ -1,5 +1,7 @@
 AllCops:
   NewCops: enable
+  # Redmine 5.x supports Ruby 2.7, so avoid suggesting newer syntax.
+  TargetRubyVersion: 2.7
 
 Layout/LineLength:
   AllowHeredoc: true

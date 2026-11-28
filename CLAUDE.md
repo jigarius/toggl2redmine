@@ -44,10 +44,11 @@ rake ssh                     # shell in the redmine container (SERVICE=node for 
 Single Ruby test by name: `rake ssh RAILS_ENV=test`, then
 `rake test TEST=plugins/toggl2redmine/test/... TESTOPTS="-n /pattern/"`.
 
-CI (`.github/workflows/validation.yml`, on push and pull request): Rubocop 1.57.2 (same as Redmine
-5.1, so it matches `rake lint`); plugin tests against a checkout of Redmine `5.1-stable` with MySQL 8
-on Ruby 3.2 (Rubocop still targets 2.7 so the code stays compatible); ESLint and mocha from
-`assets.src/` on Node 16.
+CI (`.github/workflows/validation.yml`, on push and pull request) has two jobs. `check_ruby` checks
+out Redmine `5.1-stable`, installs its gems on Ruby 3.2 with MySQL 8, then lints with Redmine's own
+Rubocop (same command as `rake lint`) and runs `redmine:plugins:test`; tests still run if linting
+fails. Rubocop targets Ruby 2.7 so the code stays compatible. `check_javascript` runs ESLint and
+mocha from `assets.src/` on Node 16.
 Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disabled).
 
 ## Architecture

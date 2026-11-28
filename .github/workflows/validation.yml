@@ -3,21 +3,7 @@ on:
   push:
   pull_request:
 jobs:
-  lint_ruby:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-      - name: Install gems
-        # Same version as Redmine 5.1 uses, so that results match "rake lint".
-        run: gem install rubocop -v 1.57.2
-      - name: Lint
-        run: rubocop
-
-  test_ruby:
+  check_ruby:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -65,18 +51,27 @@ jobs:
             encoding: utf8mb4
           YAML
       - name: Install Ruby and gems
+        id: gems
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           working-directory: redmine
+      # Uses Redmine's own Rubocop, the same as "rake lint" in development.
+      - name: Lint
+        working-directory: redmine
+        run: bundle exec rubocop -c plugins/toggl2redmine/.rubocop.yml plugins/toggl2redmine
+      # The steps below run even if linting fails, so both results are reported.
       - name: Prepare Redmine
+        id: prepare
+        if: ${{ !cancelled() && steps.gems.outcome == 'success' }}
         working-directory: redmine
         run: |
           bundle exec rake generate_secret_token
           bundle exec rake db:create db:migrate
           bundle exec rake redmine:plugins:migrate
       - name: Test
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: redmine
         run: bundle exec rake redmine:plugins:test NAME=toggl2redmine
 

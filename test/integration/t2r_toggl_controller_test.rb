@@ -371,4 +371,17 @@ class T2rTogglControllerTest < T2r::IntegrationTest
       @response.parsed_body
     )
   end
+
+  test 'use_toggl_service makes the controllers use the given service' do
+    use_toggl_service(
+      TogglFakeService.new(
+        workspaces: [TogglFakeService.workspace(id: 9001, name: 'Toggl2Redmine')]
+      )
+    )
+
+    get '/toggl2redmine/toggl/workspaces'
+
+    assert_response :success
+    assert_equal([{ 'id' => 9001, 'name' => 'Toggl2Redmine' }], @response.parsed_body)
+  end
 end

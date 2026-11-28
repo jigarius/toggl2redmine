@@ -213,20 +213,36 @@ end
 desc 'Test all code.'
 task :test do
   Rake::Task['test_ruby'].execute
+  Rake::Task['test_system'].execute
   Rake::Task['test_javascript'].execute
 end
 
-desc 'Test Ruby code.'
+desc 'Run Ruby unit and integration tests. Set TEST to run a single file, or TYPE=units|integration.'
 task :test_ruby do
   file = ENV.fetch('TEST', nil)
-  type = ENV.fetch('TYPE', nil)
-  type = type ? ":#{type}" : nil
+  types = ENV['TYPE'] ? [ENV['TYPE']] : %w[units integration]
 
+  commands =
+    if file
+      ["test TEST=plugins/toggl2redmine/#{file}"]
+    else
+      # Redmine's plain plugins:test would also run the browser tests.
+      types.map { |type| "redmine:plugins:test:#{type} NAME=toggl2redmine" }
+    end
+
+  commands.each { |command| sh "docker compose exec -e RAILS_ENV=test redmine rake #{command}" }
+end
+
+desc 'Run browser tests (test/system). Set TEST to run a single file.'
+task :test_system do
+  sh 'docker compose up -d selenium'
+
+  file = ENV.fetch('TEST', nil)
   command =
     if file
       "test TEST=plugins/toggl2redmine/#{file}"
     else
-      "redmine:plugins:test#{type} NAME=toggl2redmine"
+      'redmine:plugins:test:system NAME=toggl2redmine'
     end
 
   sh "docker compose exec -e RAILS_ENV=test redmine rake #{command}"

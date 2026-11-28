@@ -22,6 +22,15 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      # Same browser as the selenium service in docker-compose.yml, so that
+      # browser tests don't depend on the Chrome version of the runner.
+      selenium:
+        image: selenium/standalone-chromium:4.27.0
+        ports:
+          - 4444:4444
+        options: >-
+          --shm-size=2g
+          --add-host=host.docker.internal:host-gateway
     env:
       RAILS_ENV: test
     steps:
@@ -70,10 +79,24 @@ jobs:
           bundle exec rake generate_secret_token
           bundle exec rake db:create db:migrate
           bundle exec rake redmine:plugins:migrate
+      # Redmine's plain plugins:test would also run the browser tests.
       - name: Test
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: redmine
-        run: bundle exec rake redmine:plugins:test NAME=toggl2redmine
+        run: |
+          bundle exec rake redmine:plugins:test:units NAME=toggl2redmine
+          bundle exec rake redmine:plugins:test:integration NAME=toggl2redmine
+      # Drives Chromium in the selenium service, which loads pages from the
+      # test server running on the runner.
+      - name: Browser tests
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: redmine
+        env:
+          SELENIUM_REMOTE_URL: http://localhost:4444/wd/hub
+          CAPYBARA_SERVER_HOST: 0.0.0.0
+          CAPYBARA_SERVER_PORT: '3001'
+          CAPYBARA_APP_HOST: http://host.docker.internal:3001
+        run: bundle exec rake redmine:plugins:test:system NAME=toggl2redmine
 
   check_javascript:
     runs-on: ubuntu-latest

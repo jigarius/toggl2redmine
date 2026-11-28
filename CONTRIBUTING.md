@@ -46,7 +46,12 @@ Thanks to the Docker setup, the plugin code can easily be linted and tested.
 
 * `rake reset RAILS_ENV=test`: Prepare/reset the test environment.
 * `rake lint`: Run Rubocop and ESLint.
-* `rake test`: Run Ruby and JavaScript tests.
+* `rake test`: Run all tests: Ruby, browser and JavaScript.
+* `rake test_ruby`: Run Ruby unit and integration tests.
+* `rake test_system`: Run browser tests (`test/system`). They drive Chromium
+  in the `selenium` container; watch them at http://localhost:7901
+  (password: `secret`). Toggl is replaced with a fake, so no token is needed.
+* `rake test_javascript`: Run JavaScript tests.
 
 ## Mailhog
 

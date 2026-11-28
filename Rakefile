@@ -1,7 +1,62 @@
 # frozen_string_literal: true
 
+require 'io/console'
+require 'net/http'
+
 REDMINE_URL = 'http://localhost:3000'
 MAILHOG_URL = 'http://localhost:8025'
+ENV_FILE = File.join(__dir__, '.env')
+
+# Reads and writes variables in the local .env file.
+module EnvFile
+  def self.get(name)
+    return '' unless File.exist?(ENV_FILE)
+
+    line = File.readlines(ENV_FILE).find { |l| l.start_with?("#{name}=") }
+    line ? line.split('=', 2).last.strip : ''
+  end
+
+  def self.set(name, value)
+    # Start from .env.example, so that a new .env keeps its comments.
+    source = [ENV_FILE, File.join(__dir__, '.env.example')].find { |f| File.exist?(f) }
+    content = source ? File.read(source) : ''
+
+    if content.match?(/^#{name}=.*$/)
+      content = content.sub(/^#{name}=.*$/, "#{name}=#{value}")
+    else
+      content += "\n" unless content.empty? || content.end_with?("\n")
+      content += "#{name}=#{value}\n"
+    end
+
+    File.write(ENV_FILE, content)
+    File.chmod(0o600, ENV_FILE)
+  end
+end
+
+# Whether Toggl Track accepts the given API token.
+def toggl_token_valid?(token)
+  uri = URI('https://api.track.toggl.com/api/v9/me')
+  request = Net::HTTP::Get.new(uri)
+  request.basic_auth(token, 'api_token')
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+  response.code == '200'
+rescue StandardError
+  false
+end
+
+# Waits until Redmine responds, e.g. after the container was recreated.
+def wait_for_redmine(timeout: 300)
+  deadline = Time.now + timeout
+  until Time.now > deadline
+    begin
+      return if Net::HTTP.get_response(URI(REDMINE_URL)).code == '200'
+    rescue StandardError
+      # Not up yet.
+    end
+    sleep(3)
+  end
+  abort("Redmine did not respond at #{REDMINE_URL} within #{timeout} seconds.")
+end
 
 desc "SSH into a service. Defaults to 'redmine'."
 task :ssh do
@@ -50,8 +105,52 @@ task :reset do
   puts "The env '#{rails_env}' has been reset."
 end
 
+namespace :provision do
+  desc 'Set up a Toggl API token for sample Toggl entries (may recreate the redmine container).'
+  task :toggl do
+    token = EnvFile.get('TOGGL_API_TOKEN')
+
+    if !token.empty?
+      puts 'Toggl: Using TOGGL_API_TOKEN from .env.'
+    elsif !$stdin.tty?
+      puts 'Toggl: No TOGGL_API_TOKEN in .env; skipping sample Toggl entries.'
+    else
+      puts <<~TEXT
+        Toggl: Sample entries can be created on Toggl Track for testing imports.
+        They go into a workspace named "Toggl2Redmine", which must exist.
+      TEXT
+      print 'Toggl Track API token (press Enter to skip): '
+      input = $stdin.noecho(&:gets).to_s.strip
+      puts
+
+      if input.empty?
+        puts 'Toggl: Skipped; no sample Toggl entries will be created.'
+      elsif toggl_token_valid?(input)
+        EnvFile.set('TOGGL_API_TOKEN', input)
+        token = input
+        puts 'Toggl: Token saved to .env.'
+      else
+        puts 'Toggl: Toggl rejected that token; it was not saved.'
+      end
+    end
+
+    # The container only sees variables from .env when it is created.
+    current = `docker compose exec -T redmine printenv TOGGL_API_TOKEN 2>/dev/null`.strip
+    next if current == token
+
+    puts 'Toggl: Recreating the redmine container to apply .env...'
+    sh 'docker compose up -d --no-deps redmine'
+    wait_for_redmine
+
+    # Copied assets live inside the container, so they are gone now.
+    Rake::Task[:assets].invoke
+  end
+end
+
 desc 'Provision the environment.'
 task :provision do
+  Rake::Task['provision:toggl'].invoke
+
   puts 'Installing dev packages...'
   sleep(2)
   sh 'docker compose exec redmine bundle lock --add-platform x86-mingw32 x64-mingw32 x86-mswin32'

@@ -18,6 +18,7 @@ services:
       REDMINE_DB_USERNAME: redmine
       REDMINE_DB_PASSWORD: redmine
       REDMINE_PLUGINS_MIGRATE: 1
+      TOGGL_API_TOKEN: ${TOGGL_API_TOKEN:-}
     volumes:
       - .:/usr/src/redmine/plugins/toggl2redmine
       - ./.docker/redmine/seeds.rb:/usr/src/redmine/db/seeds.rb

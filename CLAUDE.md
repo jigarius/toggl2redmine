@@ -19,6 +19,13 @@ rake provision               # bundle install + seed data
 rake info                    # URLs and demo logins (admin/admin, jsmith/jsmith)
 ```
 
+Optional `.env` (gitignored, see `.env.example`; `rake provision:toggl` prompts for it): with
+`TOGGL_API_TOKEN` set, `rake db:seed` (dev only, `.docker/redmine/seeds.rb`) saves the token on
+`jsmith` and creates sample Toggl entries for today in a Toggl workspace named `Toggl2Redmine`,
+tagged `t2r-sample`; reseeding deletes and recreates only tagged entries. The seed also moves
+fixture time entries to today (Toggl v9 only serves roughly the last 3 months). Recreate the
+redmine container after changing `.env` (`provision:toggl` does this automatically).
+
 Testing and linting:
 
 ```bash
@@ -81,7 +88,8 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
   from `app/views/t2r_import/index.html.erb`). After changing TS, recompile and commit the output.
 - The Docker config sets `mirror_plugins_assets_on_startup: false`, so Redmine serves stale copies
   in `public/plugin_assets` until `rake assets` runs (`rake provision` does it once). If the page's
-  JS/CSS 404s or a TS change doesn't show up, run `rake assets`.
+  JS/CSS 404s or a TS change doesn't show up, run `rake assets`. Recreating the redmine container
+  (e.g. `docker compose up` after a config change) also discards the copies.
 - The view injects globals the TS relies on: `T2R_REDMINE_API_KEY`, `T2R_TRANSLATIONS`,
   `T2R_BUTTON_ACTIONS`. Frontend strings come from `config/locales/*.yml` keys passed via
   `T2rImportController#translation_hash`, so new user-facing JS strings need a locale key there.

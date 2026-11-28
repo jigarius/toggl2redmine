@@ -11,6 +11,11 @@ Docker, you can do so with ease.
   git clone --branch x.y git@github.com:jigarius/toggl2redmine.git
   cd toggl2redmine
   ```
+* Optional: to get sample entries on Toggl for testing imports, create a
+  Toggl workspace named `Toggl2Redmine`. `rake provision` asks for your Toggl
+  Track API token and saves it to `.env` (press Enter to skip; run
+  `rake provision:toggl` to set it up later). Sample entries are tagged
+  `t2r-sample`; only entries with that tag are ever deleted.
 * Prepare docker containers.
   ```
   docker compose up

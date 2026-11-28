@@ -1,36 +1,93 @@
 name: validation
 on:
-  - push
+  push:
+  pull_request:
 jobs:
   lint_ruby:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Install Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '2.7'
+          ruby-version: '3.2'
       - name: Install gems
-        run: gem install rubocop
+        # Same version as Redmine 5.1 uses, so that results match "rake lint".
+        run: gem install rubocop -v 1.57.2
       - name: Lint
         run: rubocop
+
   test_ruby:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same as the Redmine 5.1 Docker image used for development.
+        ruby: ['3.2']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      RAILS_ENV: test
     steps:
-      - name: Test Redmine Plugin
-        uses: two-pack/redmine-plugin-test-action@v2
+      - name: Check out Redmine
+        uses: actions/checkout@v4
         with:
-          plugin_name: toggl2redmine
-          redmine_version: v4.0
-          ruby_version: v2.7
-          database: mysql
+          repository: redmine/redmine
+          ref: 5.1-stable
+          path: redmine
+      - name: Check out plugin
+        uses: actions/checkout@v4
+        with:
+          path: redmine/plugins/toggl2redmine
+      - name: Install MySQL client library
+        run: sudo apt-get update -qq && sudo apt-get install -qqy libmysqlclient-dev
+      - name: Configure database
+        working-directory: redmine
+        run: |
+          cat > config/database.yml <<'YAML'
+          test:
+            adapter: mysql2
+            database: redmine_test
+            host: 127.0.0.1
+            port: 3306
+            username: root
+            password: root
+            encoding: utf8mb4
+          YAML
+      - name: Install Ruby and gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+          working-directory: redmine
+      - name: Prepare Redmine
+        working-directory: redmine
+        run: |
+          bundle exec rake generate_secret_token
+          bundle exec rake db:create db:migrate
+          bundle exec rake redmine:plugins:migrate
+      - name: Test
+        working-directory: redmine
+        run: bundle exec rake redmine:plugins:test NAME=toggl2redmine
+
   check_javascript:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Install node
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
+          # Same as the node container in docker-compose.yml.
           node-version: '16'
       - name: Install node packages
         working-directory: ./assets.src

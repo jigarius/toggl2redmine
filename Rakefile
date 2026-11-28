@@ -141,9 +141,6 @@ namespace :provision do
     puts 'Toggl: Recreating the redmine container to apply .env...'
     sh 'docker compose up -d --no-deps redmine'
     wait_for_redmine
-
-    # Copied assets live inside the container, so they are gone now.
-    Rake::Task[:assets].invoke
   end
 end
 
@@ -160,9 +157,6 @@ task :provision do
   puts 'Preparing database...'
   sleep(2)
   sh 'docker compose exec redmine rake db:seed'
-
-  puts 'Publishing plugin assets...'
-  Rake::Task[:assets].invoke
 
   puts <<~RESULT
     ======
@@ -243,15 +237,7 @@ task :test_javascript do
   sh 'docker compose exec -w /app/assets.src node npm run test'
 end
 
-desc 'Copy plugin assets (JS, CSS, images) to where Redmine serves them.'
-task :assets do
-  # Redmine does not copy plugin assets on startup in this environment
-  # (mirror_plugins_assets_on_startup: false), so it serves stale copies
-  # until this task runs.
-  sh 'docker compose exec redmine rake redmine:plugins:assets NAME=toggl2redmine'
-end
-
-desc 'Watch and compile CSS and JS assets.'
+desc 'Watch TypeScript and rebuild the JS bundle on change.'
 task :watch do
   sh 'docker compose exec -w /app/assets.src node npm run watch'
 end

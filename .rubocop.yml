@@ -1,7 +1,17 @@
+# Add to RuboCop's default file patterns instead of replacing them.
+inherit_mode:
+  merge:
+    - Include
+
 AllCops:
   NewCops: enable
-  # Redmine 5.x supports Ruby 2.7, so avoid suggesting newer syntax.
-  TargetRubyVersion: 2.7
+  # RuboCop skips directories starting with a dot unless they are included.
+  Include:
+    - '.docker/**/*.rb'
+  # The oldest Ruby version supported by Redmine 6.1.
+  TargetRubyVersion: 3.2
+  # Not needed; avoids a tip in every run.
+  SuggestExtensions: false
 
 Layout/LineLength:
   AllowHeredoc: true

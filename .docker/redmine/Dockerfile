@@ -1,4 +1,4 @@
-FROM redmine:5.1
+FROM redmine:6.1
 
 ENV LANG=en_us
 

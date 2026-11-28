@@ -4,7 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Redmine plugin (the `5.x` branch targets Redmine 5.x; the Docker dev env runs Redmine 5.x)
+A Redmine plugin (the `6.x` branch targets Redmine 6.1; the Docker dev env runs Redmine 6.1 on Ruby 3.4;
+`5.x` is the Redmine 5.1 line)
 that imports Toggl time entries into Redmine. It is not a standalone Rails app: it only runs when
 mounted at `plugins/toggl2redmine` inside a Redmine install, which the Docker setup does for you.
 
@@ -36,8 +37,7 @@ rake test_ruby TYPE=units    # or TYPE=integration (redmine:plugins:test:<type>)
 rake test_ruby TEST=test/unit/models/toggl_service_test.rb   # single file, path relative to plugin root
 rake test_javascript         # mocha in the node container
 rake lint                    # rubocop + eslint
-rake watch                   # tsc -w: recompile TS into assets/ on change
-rake assets                  # copy assets into Redmine's public/plugin_assets (needed to see changes)
+rake watch                   # esbuild --watch: rebuild the JS bundle on TS change
 rake ssh                     # shell in the redmine container (SERVICE=node for node)
 ```
 
@@ -45,9 +45,9 @@ Single Ruby test by name: `rake ssh RAILS_ENV=test`, then
 `rake test TEST=plugins/toggl2redmine/test/... TESTOPTS="-n /pattern/"`.
 
 CI (`.github/workflows/validation.yml`, on push and pull request) has two jobs. `check_ruby` checks
-out Redmine `5.1-stable`, installs its gems on Ruby 3.2 with MySQL 8, then lints with Redmine's own
+out Redmine `6.1-stable`, installs its gems on Ruby 3.4 with MySQL 8, then lints with Redmine's own
 Rubocop (same command as `rake lint`) and runs `redmine:plugins:test`; tests still run if linting
-fails. Rubocop targets Ruby 2.7 so the code stays compatible. `check_javascript` runs ESLint and
+fails. Rubocop targets Ruby 3.2, the oldest Ruby Redmine 6.1 supports. `check_javascript` runs ESLint and
 mocha from `assets.src/` on Node 16.
 Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disabled).
 
@@ -58,7 +58,7 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 - `init.rb` registers the plugin, adds the "Toggl" application menu item, and includes
   `Toggl2Redmine::TimeEntryPatch` into Redmine's `TimeEntry` (adds
   `has_many :toggl_mappings, dependent: :destroy`).
-  - Do **not** wrap `init.rb` in `Rails.configuration.to_prepare`: Redmine 5.1's
+  - Do **not** wrap `init.rb` in `Rails.configuration.to_prepare`: Redmine (5.1+)
     `PluginLoader` already runs every plugin's `init.rb` inside `to_prepare` (and again on each
     code reload). A nested `to_prepare` never runs at boot, so the plugin silently fails to register
     (no menu, no translations, `redmine:plugins:migrate` says "Plugin toggl2redmine was not found").
@@ -86,13 +86,13 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 
 ### Frontend (TypeScript)
 
-- Source is in `assets.src/javascripts/` (`t2r.ts` entry + `t2r/*` modules). `tsc` compiles it to
-  `assets/javascripts/`, which **is committed** and is what Redmine serves (loaded as an ES module
-  from `app/views/t2r_import/index.html.erb`). After changing TS, recompile and commit the output.
-- The Docker config sets `mirror_plugins_assets_on_startup: false`, so Redmine serves stale copies
-  in `public/plugin_assets` until `rake assets` runs (`rake provision` does it once). If the page's
-  JS/CSS 404s or a TS change doesn't show up, run `rake assets`. Recreating the redmine container
-  (e.g. `docker compose up` after a config change) also discards the copies.
+- Source is in `assets.src/javascripts/` (`t2r.ts` entry + `t2r/*` modules). `npm run compile`
+  type-checks with `tsc --noEmit` and bundles with esbuild into a single
+  `assets/javascripts/t2r.js`, which **is committed** and loaded as an ES module from
+  `app/views/t2r_import/index.html.erb`. After changing TS, recompile and commit the bundle.
+- Redmine 6 serves plugin assets through Propshaft straight from the plugin's `assets/` dir, under
+  digested names (`t2r-<digest>.js`). Undigested paths 404, which is why the JS must be one bundle
+  (relative `import`s between files would break). There is no asset copying step anymore.
 - The view injects globals the TS relies on: `T2R_REDMINE_API_KEY`, `T2R_TRANSLATIONS`,
   `T2R_BUTTON_ACTIONS`. Frontend strings come from `config/locales/*.yml` keys passed via
   `T2rImportController#translation_hash`, so new user-facing JS strings need a locale key there.

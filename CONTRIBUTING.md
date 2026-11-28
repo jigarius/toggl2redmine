@@ -7,7 +7,7 @@ Docker, you can do so with ease.
 
 * Clone the code repository.
   ```
-  # Replace x.y with a real branch name, e.g. 5.x
+  # Replace x.y with a real branch name, e.g. 6.x
   git clone --branch x.y git@github.com:jigarius/toggl2redmine.git
   cd toggl2redmine
   ```
@@ -34,11 +34,11 @@ Run `rake info` to learn how to access your demo installation!
 ## JavaScript and CSS
 
 * The JavaScript is written in TypeScript under `assets.src/javascripts`.
-  Run `rake watch` to compile it into `assets/javascripts` as you edit.
-  The compiled files are committed, so include them in your commits.
+  Run `rake watch` to rebuild the bundle in `assets/javascripts/t2r.js` as
+  you edit. The bundle is committed, so include it in your commits.
 * CSS is edited directly in `assets/stylesheets`.
-* Redmine serves copies of these files, which are not updated automatically.
-  After changing them, run `rake assets` and reload the page.
+* Redmine serves both straight from the plugin's `assets` directory; reload
+  the page to see changes.
 
 ## Testing
 

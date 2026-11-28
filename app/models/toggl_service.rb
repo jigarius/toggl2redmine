@@ -37,7 +37,7 @@ class TogglService
 
     # The workspace filter is only supported on certain versions of the
     # Toggl API. Thus, it is easier to filter out such records ourselves.
-    raw_entries = raw_entries.keep_if { |r| workspace_id == r['wid'] } if workspace_id&.positive?
+    raw_entries = raw_entries.select { |r| workspace_id == r['wid'] } if workspace_id&.positive?
     raw_entries.map { |e| TogglTimeEntry.new(e.symbolize_keys) }
   end
 

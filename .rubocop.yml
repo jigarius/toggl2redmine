@@ -1,7 +1,9 @@
 AllCops:
   NewCops: enable
-  # Redmine 5.x supports Ruby 2.7, so avoid suggesting newer syntax.
-  TargetRubyVersion: 2.7
+  # The oldest Ruby version supported by Redmine 6.1.
+  TargetRubyVersion: 3.2
+  # Not needed; avoids a tip in every run.
+  SuggestExtensions: false
 
 Layout/LineLength:
   AllowHeredoc: true

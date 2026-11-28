@@ -1,6 +1,11 @@
 name: validation
 on:
+  # Release branches like 5.x and 6.x, e.g. after merging a pull request.
   push:
+    branches:
+      - '*.x'
+  # Pull requests into any branch. Pushing to a pull request's branch runs
+  # this again; other feature branch pushes don't.
   pull_request:
 jobs:
   check_ruby:

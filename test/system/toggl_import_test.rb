@@ -54,6 +54,8 @@ class TogglImportTest < T2r::SystemTestCase
     assert_toggl_row('Working on closed project', status: :error, label: 'Invalid')
     # jsmith can't see issues in projects he is not a member of.
     assert_toggl_row('Working on unauthorized project', status: :error, label: 'Invalid')
+    # His role in bravo can't log time.
+    assert_toggl_row('Working without permission to log time', status: :error, label: 'Invalid')
     # Without an issue ID ("Lunch break"), the plugin leaves the comment empty.
     assert_toggl_row('', status: :error, label: 'Invalid')
     assert_no_selector(:xpath, toggl_row_xpath('Worked on another day, but not today (ignored)'))
@@ -66,8 +68,7 @@ class TogglImportTest < T2r::SystemTestCase
     [
       'Working on open project - task 1',
       'Working on open project - task 2',
-      'Working on open project - task 3',
-      'Working without permission to log time'
+      'Working on open project - task 3'
     ].each { |comment| select_for_import(comment) }
 
     accept_confirm { click_button 'Import to Redmine' }
@@ -76,10 +77,6 @@ class TogglImportTest < T2r::SystemTestCase
     assert_toggl_row('Working on open project - task 1', status: :success, label: 'Imported')
     assert_toggl_row('Working on open project - task 2', status: :success, label: 'Imported')
     assert_toggl_row('Working on open project - task 3', status: :success, label: 'Imported')
-
-    # Refused, with the reason shown on the page.
-    assert_toggl_row('Working without permission to log time', status: :error, label: 'Failed')
-    assert_selector '.flash.error', text: 'You are not allowed to log time on this project.'
 
     # The imported entries now appear under "Time logged on Redmine".
     within('#redmine-report') do

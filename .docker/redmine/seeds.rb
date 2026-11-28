@@ -45,7 +45,7 @@ lambda {
 lambda do
   return unless Rails.env == 'development'
 
-  token =ENV.fetch('TOGGL_API_TOKEN', '').strip
+  token = ENV.fetch('TOGGL_API_TOKEN', '').strip
   if token.empty?
     puts 'Toggl: TOGGL_API_TOKEN is not set; skipping sample Toggl entries.'
     return
@@ -91,13 +91,13 @@ lambda do
   start = at.call(today, 9)
   [
     # Same issue and comment, so they are grouped into one Redmine entry.
-    ["##{issue.call('Abstract apples').id} Abstract apples", 25],
-    ["##{issue.call('Abstract apples').id} Abstract apples", 35],
-    ["##{issue.call('Condition cherries').id} Condition cherries", 45],
+    ["##{issue.call('Abstract apples').id} Working on open project", 25],
+    ["##{issue.call('Abstract apples').id} Working on open project", 35],
+    ["##{issue.call('Condition cherries').id} Working on another open project", 45],
     # Issue in a closed project.
-    ["##{issue.call('Extract essence').id} Extract essence", 20],
+    ["##{issue.call('Extract essence').id} Working on closed project", 20],
     # Issue in a project where jsmith is not a member.
-    ["##{issue.call('Make perfume').id} Make perfume", 15],
+    ["##{issue.call('Make perfume').id} Working on unauthorized project", 15],
     # No issue ID.
     ['Lunch break', 30]
   ].each do |description, minutes|

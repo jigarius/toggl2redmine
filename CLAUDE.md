@@ -30,6 +30,7 @@ rake test_ruby TEST=test/unit/models/toggl_service_test.rb   # single file, path
 rake test_javascript         # mocha in the node container
 rake lint                    # rubocop + eslint
 rake watch                   # tsc -w: recompile TS into assets/ on change
+rake assets                  # copy assets into Redmine's public/plugin_assets (needed to see changes)
 rake ssh                     # shell in the redmine container (SERVICE=node for node)
 ```
 
@@ -78,9 +79,9 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 - Source is in `assets.src/javascripts/` (`t2r.ts` entry + `t2r/*` modules). `tsc` compiles it to
   `assets/javascripts/`, which **is committed** and is what Redmine serves (loaded as an ES module
   from `app/views/t2r_import/index.html.erb`). After changing TS, recompile and commit the output.
-- The Docker config sets `mirror_plugins_assets_on_startup: false`, so Redmine serves copies in
-  `public/plugin_assets`. To see changed assets in the browser, mirror them manually inside the
-  redmine container: `rake redmine:plugins:assets`.
+- The Docker config sets `mirror_plugins_assets_on_startup: false`, so Redmine serves stale copies
+  in `public/plugin_assets` until `rake assets` runs (`rake provision` does it once). If the page's
+  JS/CSS 404s or a TS change doesn't show up, run `rake assets`.
 - The view injects globals the TS relies on: `T2R_REDMINE_API_KEY`, `T2R_TRANSLATIONS`,
   `T2R_BUTTON_ACTIONS`. Frontend strings come from `config/locales/*.yml` keys passed via
   `T2rImportController#translation_hash`, so new user-facing JS strings need a locale key there.

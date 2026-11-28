@@ -62,6 +62,9 @@ task :provision do
   sleep(2)
   sh 'docker compose exec redmine rake db:seed'
 
+  puts 'Publishing plugin assets...'
+  Rake::Task[:assets].invoke
+
   puts <<~RESULT
     ======
     Redmine is ready!
@@ -134,6 +137,14 @@ end
 desc 'Test JavaScript code.'
 task :test_javascript do
   sh 'docker compose exec -w /app/assets.src node npm run test'
+end
+
+desc 'Copy plugin assets (JS, CSS, images) to where Redmine serves them.'
+task :assets do
+  # Redmine does not copy plugin assets on startup in this environment
+  # (mirror_plugins_assets_on_startup: false), so it serves stale copies
+  # until this task runs.
+  sh 'docker compose exec redmine rake redmine:plugins:assets NAME=toggl2redmine'
 end
 
 desc 'Watch and compile CSS and JS assets.'

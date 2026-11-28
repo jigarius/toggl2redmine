@@ -26,6 +26,15 @@ Docker, you can do so with ease.
 
 Run `rake info` to learn how to access your demo installation!
 
+## JavaScript and CSS
+
+* The JavaScript is written in TypeScript under `assets.src/javascripts`.
+  Run `rake watch` to compile it into `assets/javascripts` as you edit.
+  The compiled files are committed, so include them in your commits.
+* CSS is edited directly in `assets/stylesheets`.
+* Redmine serves copies of these files, which are not updated automatically.
+  After changing them, run `rake assets` and reload the page.
+
 ## Testing
 
 Thanks to the Docker setup, the plugin code can easily be linted and tested.

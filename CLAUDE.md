@@ -4,7 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Redmine plugin (the `5.x` branch targets Redmine 5.x; the Docker dev env runs Redmine 5.x)
+A Redmine plugin (the `6.x` branch targets Redmine 6.1; the Docker dev env runs Redmine 6.1 on Ruby 3.4;
+`5.x` is the Redmine 5.1 line)
 that imports Toggl time entries into Redmine. It is not a standalone Rails app: it only runs when
 mounted at `plugins/toggl2redmine` inside a Redmine install, which the Docker setup does for you.
 
@@ -44,9 +45,9 @@ Single Ruby test by name: `rake ssh RAILS_ENV=test`, then
 `rake test TEST=plugins/toggl2redmine/test/... TESTOPTS="-n /pattern/"`.
 
 CI (`.github/workflows/validation.yml`, on push and pull request) has two jobs. `check_ruby` checks
-out Redmine `5.1-stable`, installs its gems on Ruby 3.2 with MySQL 8, then lints with Redmine's own
+out Redmine `6.1-stable`, installs its gems on Ruby 3.4 with MySQL 8, then lints with Redmine's own
 Rubocop (same command as `rake lint`) and runs `redmine:plugins:test`; tests still run if linting
-fails. Rubocop targets Ruby 2.7 so the code stays compatible. `check_javascript` runs ESLint and
+fails. Rubocop targets Ruby 3.2, the oldest Ruby Redmine 6.1 supports. `check_javascript` runs ESLint and
 mocha from `assets.src/` on Node 16.
 Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disabled).
 
@@ -57,7 +58,7 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
 - `init.rb` registers the plugin, adds the "Toggl" application menu item, and includes
   `Toggl2Redmine::TimeEntryPatch` into Redmine's `TimeEntry` (adds
   `has_many :toggl_mappings, dependent: :destroy`).
-  - Do **not** wrap `init.rb` in `Rails.configuration.to_prepare`: Redmine 5.1's
+  - Do **not** wrap `init.rb` in `Rails.configuration.to_prepare`: Redmine (5.1+)
     `PluginLoader` already runs every plugin's `init.rb` inside `to_prepare` (and again on each
     code reload). A nested `to_prepare` never runs at boot, so the plugin silently fails to register
     (no menu, no translations, `redmine:plugins:migrate` says "Plugin toggl2redmine was not found").

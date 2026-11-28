@@ -19,6 +19,12 @@ services:
       REDMINE_DB_PASSWORD: redmine
       REDMINE_PLUGINS_MIGRATE: 1
       TOGGL_API_TOKEN: ${TOGGL_API_TOKEN:-}
+      # Browser tests (rake test_system) drive Chromium in the selenium service,
+      # which loads pages from the test server running in this container.
+      SELENIUM_REMOTE_URL: http://selenium:4444/wd/hub
+      CAPYBARA_SERVER_HOST: 0.0.0.0
+      CAPYBARA_SERVER_PORT: 3001
+      CAPYBARA_APP_HOST: http://appserver:3001
     volumes:
       - .:/usr/src/redmine/plugins/toggl2redmine
       - ./.docker/redmine/seeds.rb:/usr/src/redmine/db/seeds.rb
@@ -55,3 +61,11 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+  selenium:
+    image: selenium/standalone-chromium:4.27.0
+    container_name: t2r-6x-selenium
+    hostname: selenium
+    shm_size: 2gb
+    ports:
+      # Watch browser tests at http://localhost:7901 (password: secret).
+      - "7901:7900"

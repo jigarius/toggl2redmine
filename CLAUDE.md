@@ -31,10 +31,12 @@ Testing and linting:
 
 ```bash
 rake reset RAILS_ENV=test    # prepare/reset the test DB (needed before Ruby tests)
-rake test                    # Ruby + JS tests
-rake test_ruby               # all plugin Ruby tests
+rake test                    # Ruby + browser + JS tests
+rake test_ruby               # Ruby unit + integration tests (not browser tests)
 rake test_ruby TYPE=units    # or TYPE=integration (redmine:plugins:test:<type>)
 rake test_ruby TEST=test/unit/models/toggl_service_test.rb   # single file, path relative to plugin root
+rake test_system             # browser tests (test/system), via the selenium container
+rake test_system TEST=test/system/toggl_import_test.rb   # single browser test file
 rake test_javascript         # mocha in the node container
 rake lint                    # rubocop + eslint
 rake watch                   # esbuild --watch: rebuild the JS bundle on TS change
@@ -113,6 +115,14 @@ Toggl API: `TogglApiService` tests mock `Net::HTTP` with canned bodies from
 `TogglFakeService` (`test/support/`), which returns data built in the test with
 `TogglFakeService.time_entry(...)` / `.workspace(...)`, plugged in with
 `use_toggl_service(fake)`.
+
+Browser tests (`test/system/`) inherit `T2r::SystemTestCase` (`test/application_system_test_case.rb`),
+built on Redmine's `ApplicationSystemTestCase` (Capybara + Selenium). Locally they drive Chromium in
+the `selenium` compose service via Redmine's `SELENIUM_REMOTE_URL` / `CAPYBARA_*` env vars; CI uses
+the runner's Chrome. The browser hits a test server in the same process, so `use_toggl_service`
+works for them too. Redmine's plain `redmine:plugins:test` includes `test/system`, so run units,
+integration and system as separate tasks. Gotchas: a Toggl row's fields stay disabled until its
+checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`).
 
 ## Translations
 

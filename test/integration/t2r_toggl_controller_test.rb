@@ -256,7 +256,7 @@ class T2rTogglControllerTest < T2r::IntegrationTest
     assert_equal(expectation.as_json, @response.parsed_body)
   end
 
-  test ".read_time_entries returns issue as nil when user doesn't belong to the project" do
+  test ".read_time_entries hides issues the user can't view and marks them as not found" do
     issue = issues(:delta_001)
 
     time_entries = [
@@ -296,7 +296,7 @@ class T2rTogglControllerTest < T2r::IntegrationTest
         'comments' => 'Feed bunny',
         'duration' => 300,
         'status' => 'pending',
-        'errors' => [],
+        'errors' => [I18n.t('t2r.error.issue_not_found')],
         'issue' => nil,
         'project' => nil
       }

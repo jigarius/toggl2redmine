@@ -30,6 +30,10 @@ class T2rTogglController < T2rBaseController
           )
         item['issue']['is_closed'] = group.issue.closed?
         item['issue']['path'] = issue_path(group.issue)
+      elsif group.issue
+        # Treat issues the user can't view as missing: don't reveal anything
+        # about them (e.g. a closed project), and don't offer them for import.
+        item['errors'] = [I18n.t('t2r.error.issue_not_found')]
       end
 
       if group.project && user_is_member_of?(@user, group.project)

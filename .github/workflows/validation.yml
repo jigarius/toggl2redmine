@@ -106,7 +106,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           # Same as the node container in docker-compose.yml.
-          node-version: '16'
+          node-version: '22'
       - name: Install node packages
         working-directory: ./assets.src
         run: npm install

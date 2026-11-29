@@ -1,12 +1,7 @@
 # frozen_string_literal: false
 
 require_relative '../test_helper'
-
-class T2rTestController < T2rBaseController
-  def index
-    render plain: 'OK', status: 200
-  end
-end
+require_relative '../support/t2r_test_controller'
 
 class T2rBaseControllerTest < T2r::IntegrationTest
   fixtures :all

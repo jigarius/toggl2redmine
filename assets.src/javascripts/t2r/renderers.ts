@@ -3,6 +3,7 @@ import * as utils from './utils.js'
 import * as datetime from './datetime.js'
 
 declare const T2R_BUTTON_ACTIONS: string
+declare const T2R_ICON_SPRITE: string
 declare const contextMenuRightClick: { (): void }
 
 export function renderRedmineProjectLabel(project: models.Project): string {
@@ -156,13 +157,49 @@ export function renderImportStatusLabel(
   icon = 'checked'
 ): HTMLElement {
   const el = document.createElement('span')
-
-  el.innerHTML = label
   el.dataset.t2rWidget = 'Tooltip'
   el.classList.add('icon', `icon-${icon}`)
   if (description) {
     el.setAttribute('title', description)
   }
 
+  el.appendChild(renderIcon(STATUS_ICONS[icon] || icon))
+
+  const text = document.createElement('span')
+  text.classList.add('icon-label')
+  text.textContent = label
+  el.appendChild(text)
+
   return el
+}
+
+/**
+ * Redmine's icon for each type of status label.
+ *
+ * Redmine has no "error" icon; like Redmine, use "warning", which the
+ * "icon-error" class colors red.
+ */
+const STATUS_ICONS: { [type: string]: string } = {
+  checked: 'checked',
+  error: 'warning'
+}
+
+/**
+ * Renders an icon from Redmine's SVG icon sprite, like Redmine's sprite_icon.
+ *
+ * @param {string} name
+ *   An icon in Redmine's sprite, e.g. "checked" or "warning".
+ */
+export function renderIcon(name: string): SVGElement {
+  const svgNs = 'http://www.w3.org/2000/svg'
+
+  const svg = document.createElementNS(svgNs, 'svg')
+  svg.classList.add('s18', 'icon-svg')
+  svg.setAttribute('aria-hidden', 'true')
+
+  const use = document.createElementNS(svgNs, 'use')
+  use.setAttribute('href', `${T2R_ICON_SPRITE}#icon--${name}`)
+  svg.appendChild(use)
+
+  return svg
 }

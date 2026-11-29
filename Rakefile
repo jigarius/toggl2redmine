@@ -96,10 +96,18 @@ task :reset do
 
   commands << 'db:seed' if rails_env == 'development'
 
+  # Since Rails 8, db:migrate loads db/schema.rb into an empty database. The
+  # generated schema includes the plugin's tables, but not its migration
+  # versions, so redmine:plugins:migrate would fail. Migrate from scratch.
+  # Run as the user Redmine runs as, so that files created here (like the
+  # regenerated schema.rb) don't block Redmine from rewriting them on boot.
+  exec = "docker compose exec --user redmine -e RAILS_ENV=#{rails_env} redmine"
+  sh "#{exec} rm -f db/schema.rb"
+
   # If all commands are sent at once, redmine:plugins:migrate fails.
   # Hence, the commands are being sent separately.
   commands.each do |command|
-    sh "docker compose exec -e RAILS_ENV=#{rails_env} redmine rake #{command}"
+    sh "#{exec} rake #{command}"
   end
 
   puts "The env '#{rails_env}' has been reset."

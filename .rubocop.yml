@@ -8,7 +8,7 @@ AllCops:
   # RuboCop skips directories starting with a dot unless they are included.
   Include:
     - '.docker/**/*.rb'
-  # The oldest Ruby version supported by Redmine 6.1.
+  # The oldest Ruby version supported by Redmine 7.0.
   TargetRubyVersion: 3.2
   # Not needed; avoids a tip in every run.
   SuggestExtensions: false
@@ -40,6 +40,10 @@ Style/CaseEquality:
   AllowOnConstant: true
 Style/Documentation:
   Enabled: false
+Style/OneClassPerFile:
+  # Tests may define small helper classes next to the test class.
+  Exclude:
+    - 'test/**/*'
 Style/IfUnlessModifier:
   Enabled: false
 Style/HashEachMethods:

@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Redmine plugin (the `6.x` branch targets Redmine 6.1; the Docker dev env runs Redmine 6.1 on Ruby 3.4;
-`5.x` is the Redmine 5.1 line)
-that imports Toggl time entries into Redmine. It is not a standalone Rails app: it only runs when
-mounted at `plugins/toggl2redmine` inside a Redmine install, which the Docker setup does for you.
+A Redmine plugin that imports Toggl time entries into Redmine. The `7.x` branch targets Redmine 7.0;
+the Docker dev env runs Redmine 7.0 on Ruby 4.0 and Rails 8.1. `6.x` and `5.x` are the Redmine 6.1
+and 5.1 lines. It is not a standalone Rails app: it only runs when mounted at
+`plugins/toggl2redmine` inside a Redmine install, which the Docker setup does for you.
 
 ## Dev environment and commands
 
@@ -43,13 +43,17 @@ rake watch                   # esbuild --watch: rebuild the JS bundle on TS chan
 rake ssh                     # shell in the redmine container (SERVICE=node for node)
 ```
 
+`rake reset` deletes the container's generated `db/schema.rb` first: since Rails 8, `db:migrate` loads
+that file into an empty database, and it includes the plugin's tables but not the plugin's migration
+versions, so `redmine:plugins:migrate` would fail with "Table 'toggl_mappings' already exists".
+
 Single Ruby test by name: `rake ssh RAILS_ENV=test`, then
 `rake test TEST=plugins/toggl2redmine/test/... TESTOPTS="-n /pattern/"`.
 
-CI (`.github/workflows/validation.yml`, on push and pull request) has two jobs. `check_ruby` checks
-out Redmine `6.1-stable`, installs its gems on Ruby 3.4 with MySQL 8, then lints with Redmine's own
+CI (`.github/workflows/validation.yml`, on pushes to `*.x` branches and on pull requests) has two
+jobs. `check_ruby` checks out Redmine `7.0-stable`, installs its gems on Ruby 4.0 with MySQL 8, then lints with Redmine's own
 Rubocop (same command as `rake lint`) and runs `redmine:plugins:test`; tests still run if linting
-fails. Rubocop targets Ruby 3.2, the oldest Ruby Redmine 6.1 supports. `check_javascript` runs ESLint and
+fails. Rubocop targets Ruby 3.2, the oldest Ruby Redmine 7.0 supports. `check_javascript` runs ESLint and
 mocha from `assets.src/` on Node 22.
 Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disabled).
 
@@ -96,7 +100,7 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
   type-checks with `tsc --noEmit` and bundles with esbuild into a single
   `assets/javascripts/t2r.js`, which **is committed** and loaded as an ES module from
   `app/views/t2r_import/index.html.erb`. After changing TS, recompile and commit the bundle.
-- Redmine 6 serves plugin assets through Propshaft straight from the plugin's `assets/` dir, under
+- Redmine 6+ serves plugin assets through Propshaft straight from the plugin's `assets/` dir, under
   digested names (`t2r-<digest>.js`). Undigested paths 404, which is why the JS must be one bundle
   (relative `import`s between files would break). There is no asset copying step anymore.
 - The view injects globals the TS relies on: `T2R_REDMINE_API_KEY`, `T2R_TRANSLATIONS`,

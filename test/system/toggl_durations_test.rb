@@ -35,6 +35,7 @@ class TogglDurationsTest < T2r::SystemTestCase
     assert_toggl_hours(SHORTER, '01:24')
 
     find('#advanced-options legend').click
+    select 'Round up', from: 'rounding-method'
     fill_in 'rounding-value', with: '10'
 
     apply_rounding('Round up')
@@ -52,6 +53,32 @@ class TogglDurationsTest < T2r::SystemTestCase
     apply_rounding("Don't round")
     assert_toggl_hours(LONGER, '01:26')
     assert_toggl_hours(SHORTER, '01:24')
+  end
+
+  test 'the rounding value is only shown when a rounding method is chosen' do
+    find('#advanced-options legend').click
+
+    # Don't round (the default): there's nothing to round to.
+    assert_select 'rounding-method', selected: "Don't round"
+    assert_no_selector '#rounding-value'
+    assert_no_selector '.rounding-text'
+
+    select 'Round up', from: 'rounding-method'
+    assert_selector '#rounding-value'
+    assert_selector '.rounding-text', text: '·'
+
+    select "Don't round", from: 'rounding-method'
+    assert_no_selector '#rounding-value'
+    assert_no_selector '.rounding-text'
+
+    # A remembered rounding method shows the value after a reload.
+    select 'Round up', from: 'rounding-method'
+    fill_in 'rounding-value', with: '10'
+    find('#btn-apply-filters').click
+    assert_toggl_hours(LONGER, '01:30')
+    page.refresh
+    find('#advanced-options legend').click
+    assert_field 'rounding-value', with: '10'
   end
 
   test 'the up and down keys change the hours of an entry' do

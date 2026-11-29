@@ -180,6 +180,12 @@ class FilterForm {
         return false
       })
 
+    // Show the rounding value only when a rounding method is chosen.
+    this.element.find('#rounding-method')
+      .on('change', () => {
+        that.toggleRoundingValue()
+      })
+
     // Handle filter form submission.
     this.element.on('submit',(e) => {
       e.preventDefault()
@@ -298,6 +304,16 @@ class FilterForm {
             throw `Unexpected field: ${name}`
         }
       })
+
+    this.toggleRoundingValue()
+  }
+
+  /**
+   * Shows the rounding value only when a rounding method is chosen.
+   */
+  private toggleRoundingValue(): void {
+    const method = this.element.find('#rounding-method').val()
+    this.element.find('.rounding-text, #rounding-value').prop('hidden', !method)
   }
 
   public reset(values: FilterFormValues = {}) {

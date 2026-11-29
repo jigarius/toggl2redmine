@@ -71,6 +71,11 @@ module T2r
       assert_selector("#{selector} svg.icon-svg use[href$='#icon--#{icon}']", visible: :all)
     end
 
+    # The checkbox that selects a Toggl row for import.
+    def toggl_checkbox(comment)
+      find(:xpath, "#{toggl_row_xpath(comment)}//input[contains(@class, 'cb-import')]")
+    end
+
     # The hours field of a Toggl row.
     def toggl_hours_field(comment)
       find(:xpath, "#{toggl_row_xpath(comment)}//input[@data-property='hours']")

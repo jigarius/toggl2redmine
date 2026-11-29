@@ -1,6 +1,6 @@
 # Toggl 2 Redmine
 
-![Redmine Version](https://img.shields.io/badge/Redmine-6.x-green.svg)
+![Redmine Version](https://img.shields.io/badge/Redmine-7.x-green.svg)
 
 This dandy Redmine plugin imports time entries from Toggl to Redmine using
 REST API service calls for both Toggl and Redmine.

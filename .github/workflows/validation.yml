@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Same as the Redmine 6.1 Docker image used for development.
-        ruby: ['3.4']
+        # Same as the Redmine 7.0 Docker image used for development.
+        ruby: ['4.0']
     services:
       mysql:
         image: mysql:8.0
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: redmine/redmine
-          ref: 6.1-stable
+          ref: 7.0-stable
           path: redmine
       - name: Check out plugin
         uses: actions/checkout@v4

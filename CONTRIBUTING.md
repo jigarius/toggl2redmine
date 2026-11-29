@@ -7,7 +7,7 @@ Docker, you can do so with ease.
 
 * Clone the code repository.
   ```
-  # Replace x.y with a real branch name, e.g. 6.x
+  # Replace x.y with a real branch name, e.g. 7.x
   git clone --branch x.y git@github.com:jigarius/toggl2redmine.git
   cd toggl2redmine
   ```

@@ -2,6 +2,10 @@
 
 ![Redmine Version](https://img.shields.io/badge/Redmine-5.x-green.svg)
 
+> **The 5.x branch is no longer maintained.** Version 5.0.2 is its last
+> release, for Redmine 5.1. For newer versions of Redmine, use the
+> [6.x branch](https://github.com/jigarius/toggl2redmine/tree/6.x).
+
 This dandy Redmine plugin imports time entries from Toggl to Redmine using
 REST API service calls for both Toggl and Redmine.
 

@@ -62,8 +62,8 @@ class TogglImportTest < T2r::SystemTestCase
     assert_toggl_row('Working on unauthorized project', status: :error, label: 'Invalid')
     # His role in bravo can't log time.
     assert_toggl_row('Working without permission to log time', status: :error, label: 'Invalid')
-    # Without an issue ID ("Lunch break"), the plugin leaves the comment empty.
-    assert_toggl_row('', status: :error, label: 'Invalid')
+    # Without an issue ID, the description is shown as the comment.
+    assert_toggl_row('Lunch break', status: :error, label: 'Invalid')
     assert_no_selector(:xpath, toggl_row_xpath('Worked on another day, but not today (ignored)'))
 
     # The two "task 1" entries are combined into a single row of 1 hour.

@@ -87,11 +87,18 @@ describe('class t2r.datetime.Duration', () => {
 
     expect(
       () => { dur.setHHMM('2.') }
-    ).to.throw('Invalid hh:mm format: 2.')
+    ).to.throw(Error, 'Invalid hh:mm format: 2.')
 
     expect(
         () => { dur.setHHMM('.') }
-    ).to.throw('Invalid hh:mm format: .')
+    ).to.throw(Error, 'Invalid hh:mm format: .')
+  })
+
+  it('.constructor() rejects text that is not a duration', () => {
+    // Errors must be Error objects: the hours field shows their message.
+    expect(
+      () => { new datetime.Duration('abc') }
+    ).to.throw(Error, '"abc" is not a number or an hh:mm string.')
   })
 
   it('.asHHMM()', () => {

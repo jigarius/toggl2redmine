@@ -68,8 +68,15 @@ class TogglTimeEntry
 
   # Parses a Toggl description and returns its components.
   def parse_description(description)
-    matches = description.to_s.strip.scan(/^[^#]*#+(\d+)\s*(.*)?$/).first
-    return unless matches&.count == 2
+    description = description.to_s.strip
+    matches = description.scan(/^[^#]*#+(\d+)\s*(.*)?$/).first
+
+    # Without an issue ID, the entry can't be imported, but keep its
+    # description as the comment, so that users can tell which entry it is.
+    unless matches&.count == 2
+      @comments = description.presence
+      return
+    end
 
     @issue_id = matches[0].to_i
     @comments = matches[1]

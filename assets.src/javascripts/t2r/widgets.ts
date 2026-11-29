@@ -108,7 +108,7 @@ export function initialize(el = document.body): void {
             break
 
           default:
-            throw `Unrecognized widget: ${widget}`
+            throw new Error(`Unrecognized widget: ${widget}`)
         }
 
         this.dataset[flag] = 'true'
@@ -163,11 +163,7 @@ function initDurationInput(el: HTMLElement): void {
         new datetime.Duration(val)
         input.setCustomValidity('')
       } catch (e) {
-        if (e instanceof Error) {
-          input.setCustomValidity(e.toString())
-        } else {
-          throw e
-        }
+        input.setCustomValidity((e as Error).message)
       }
     })
     // Update totals as the user updates hours.
@@ -271,9 +267,9 @@ function initTogglWorkspaceDropdown(el: HTMLElement): void {
 
     $el.append($select.find('option'))
 
+    // Moved options keep their selected state, which would select the last
+    // workspace; always set the value. Without a saved one, show all.
     const value = $el.data('selected')
-    if ('undefined' !== typeof value) {
-      $el.val(value).data('selected', null)
-    }
+    $el.val(value ?? '').data('selected', null)
   });
 }

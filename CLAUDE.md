@@ -87,8 +87,9 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
     is shared. `TogglApiService` is the real one (`Net::HTTP`, Toggl Track API v9, basic auth with
     the token); controllers get it from `T2rBaseController#toggl_service`.
   - `TogglTimeEntry` – parses the Toggl description (`#123 comment` or `Tracker #123 comment`) into
-    `issue_id` and `comments`; status is `running` (negative duration), `imported` (has a
-    mapping), or `pending`.
+    `issue_id` and `comments`; without an issue ID, the whole description becomes the comment (the
+    entry is then invalid, but recognizable). Status is `running` (negative duration), `imported`
+    (has a mapping), or `pending`.
   - `TogglTimeEntryGroup` – groups entries by `key` = `issue_id:downcased comments:status`, which is
     how many Toggl entries collapse into one Redmine entry.
   - `TogglMapping` – the only plugin-owned table (`toggl_mappings`): Toggl ID → Redmine time entry.
@@ -127,7 +128,10 @@ built on Redmine's `ApplicationSystemTestCase` (Capybara + Selenium). They drive
 break Capybara's session reset). The browser hits a test server in the same process, so `use_toggl_service`
 works for them too. Redmine's plain `redmine:plugins:test` includes `test/system`, so run units,
 integration and system as separate tasks. Gotchas: a Toggl row's fields stay disabled until its
-checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`).
+checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`). The base class
+clears cookies and local storage at the **start** of each test (via Redmine's static
+`/404.html`): cleaning up at the end loses a race with the page's in-flight requests, which can set
+the session cookie again and leave the next test logged in.
 
 ## Translations
 

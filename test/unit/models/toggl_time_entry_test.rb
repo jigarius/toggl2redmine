@@ -39,8 +39,9 @@ class TogglTimeEntryTest < T2r::TestCase
   test ".new can parse the description 'hey there, amigo'" do
     subject = build_subject(description: 'hey there, amigo')
 
+    # Without an issue ID, the description is kept as the comment.
     assert_nil(subject.issue_id)
-    assert_nil(subject.comments)
+    assert_equal('hey there, amigo', subject.comments)
   end
 
   test ".new can parse the description ''" do

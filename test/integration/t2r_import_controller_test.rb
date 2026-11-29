@@ -173,7 +173,7 @@ class T2rImportControllerTest < T2r::IntegrationTest
     )
   end
 
-  test '.import returns 503 response and rolls back if time entries cannot be saved' do
+  test '.import rolls back and returns 400 response if a Toggl ID was imported in the meantime' do
     data = {
       toggl_ids: [2001, 2002, 1003],
       time_entry: {
@@ -185,8 +185,9 @@ class T2rImportControllerTest < T2r::IntegrationTest
       }
     }
 
-    # Say, somehow there are 2 competing requests that collide.
-    # Not sure if this is possible, but feels safer with it.
+    # Simulate a competing request that imports Toggl ID 1003 between the
+    # duplicate check and saving: the check finds nothing, but saving the
+    # mapping fails, so nothing at all may be saved.
     TogglMapping.expects(:where)
       .with(toggl_id: data[:toggl_ids].map(&:to_s))
       .returns([])

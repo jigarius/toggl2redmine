@@ -108,7 +108,7 @@ export function initialize(el = document.body): void {
             break
 
           default:
-            throw `Unrecognized widget: ${widget}`
+            throw new Error(`Unrecognized widget: ${widget}`)
         }
 
         this.dataset[flag] = 'true'
@@ -163,8 +163,7 @@ function initDurationInput(el: HTMLElement): void {
         new datetime.Duration(val)
         input.setCustomValidity('')
       } catch (e) {
-        // Duration throws plain strings, not only Error objects.
-        input.setCustomValidity(e instanceof Error ? e.message : String(e))
+        input.setCustomValidity((e as Error).message)
       }
     })
     // Update totals as the user updates hours.

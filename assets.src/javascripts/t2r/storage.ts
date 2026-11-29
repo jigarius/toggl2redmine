@@ -37,7 +37,7 @@ export class LocalStorage {
       return value;
     } catch(e) {
       console.error('Value not representable as string', value)
-      throw 'Value could not be stored'
+      throw new Error('Value could not be stored')
     }
   }
 

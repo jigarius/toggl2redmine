@@ -86,7 +86,7 @@ export class RedmineAPIService {
    *   Request options.
    */
   request(opts: JQuery.AjaxSettings): void {
-    if (!opts.url) throw 'Missing required parameter: url'
+    if (!opts.url) throw new Error('Missing required parameter: url')
 
     if (opts.url.match(/^\//)) {
       opts.url = this._baseUrl + opts.url

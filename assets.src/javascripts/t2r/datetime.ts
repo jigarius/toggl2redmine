@@ -59,7 +59,7 @@ export class DateTime {
 
     // Must have at least the "date" part.
     if (dateParts.length < 3) {
-      throw `Invalid date: ${date}`
+      throw new Error(`Invalid date: ${date}`)
     }
 
     // Assume time parts to be 00 if not defined.
@@ -71,11 +71,11 @@ export class DateTime {
 
     // No part of the date can be non-numeric.
     for (let i = 1; i <= 6; i++) {
-      if (isNaN(dateParts[i])) throw `Invalid date: ${date}`
+      if (isNaN(dateParts[i])) throw new Error(`Invalid date: ${date}`)
     }
 
     if (dateParts[1] < 1 || dateParts[1] > 12) {
-      throw `Invalid date: ${date}`
+      throw new Error(`Invalid date: ${date}`)
     }
 
     try {
@@ -90,7 +90,7 @@ export class DateTime {
       ));
     } catch(e) {
       console.error('Invalid date', date)
-      throw `Invalid date: ${date}`
+      throw new Error(`Invalid date: ${date}`)
     }
   }
 
@@ -139,7 +139,7 @@ export class Duration {
     try {
       this.setHHMM(duration);
     } catch (e) {
-      throw 'Error: "' + duration + '" is not a number or an hh:mm string.';
+      throw new Error(`"${duration}" is not a number or an hh:mm string.`)
     }
   }
 
@@ -157,7 +157,7 @@ export class Duration {
 
   set seconds(value: number) {
     if (value < 0) {
-      throw `Value cannot be negative: ${value}`
+      throw new Error(`Value cannot be negative: ${value}`)
     }
 
     this._seconds = value
@@ -200,7 +200,7 @@ export class Duration {
       mm = parseInt(parts.pop() || '0')
       hh = parseInt(parts.pop() || '0')
 
-      if (mm > 59) throw error
+      if (mm > 59) throw new Error(error)
 
       this.seconds = hh * 60 * 60 + mm * 60
       return
@@ -220,7 +220,7 @@ export class Duration {
       return
     }
 
-    throw error
+    throw new Error(error)
   }
 
   /**
@@ -296,7 +296,7 @@ export class Duration {
         break;
 
       default:
-        throw 'Invalid rounding method.';
+        throw new Error('Invalid rounding method.')
     }
   }
 }

@@ -21,6 +21,10 @@
 #       )
 #     ]
 #   )
+#
+# To simulate Toggl failing, e.g. for an invalid API token:
+#
+#   fake = TogglFakeService.failing(code: '403', body: 'Incorrect username and/or password')
 class TogglFakeService < TogglService
   DEFAULT_WORKSPACE_ID = 9001
 
@@ -49,17 +53,27 @@ class TogglFakeService < TogglService
     }
   end
 
-  def initialize(workspaces: [], time_entries: [])
+  # A Toggl response, as passed along with a TogglService::Error.
+  Response = Struct.new(:code, :body)
+
+  # Builds a fake that fails like Toggl does, e.g. for an invalid API token.
+  def self.failing(code: '403', body: 'Incorrect username and/or password')
+    new(failure: Response.new(code, body))
+  end
+
+  def initialize(workspaces: [], time_entries: [], failure: nil)
     super()
 
     @workspaces = workspaces
     @time_entries = time_entries
+    @failure = failure
   end
 
   protected
 
   # Like Toggl, only returns entries that start within the given range.
   def fetch_time_entries(start_date:, end_date:)
+    fail_if_failing
     range = start_date..end_date
     entries = @time_entries.select { |entry| range.cover?(Time.zone.parse(entry['start'])) }
 
@@ -67,10 +81,17 @@ class TogglFakeService < TogglService
   end
 
   def fetch_workspaces
+    fail_if_failing
     copy(@workspaces)
   end
 
   private
+
+  def fail_if_failing
+    return unless @failure
+
+    raise Error.new("Toggl error: #{@failure.body}.", nil, @failure)
+  end
 
   # Returns a fresh copy with string keys, just like a parsed Toggl response.
   def copy(data)

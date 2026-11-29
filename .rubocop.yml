@@ -40,6 +40,10 @@ Style/CaseEquality:
   AllowOnConstant: true
 Style/Documentation:
   Enabled: false
+Style/OneClassPerFile:
+  # Tests may define small helper classes next to the test class.
+  Exclude:
+    - 'test/**/*'
 Style/IfUnlessModifier:
   Enabled: false
 Style/HashEachMethods:

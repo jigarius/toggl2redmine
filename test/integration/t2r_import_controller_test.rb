@@ -32,7 +32,7 @@ class T2rImportControllerTest < T2r::IntegrationTest
 
     assert_response 400
     assert_equal(
-      { 'errors' => ['param is missing or the value is empty: toggl_ids'] },
+      { 'errors' => [ActionController::ParameterMissing.new(:toggl_ids).message] },
       @response.parsed_body
     )
   end
@@ -53,7 +53,7 @@ class T2rImportControllerTest < T2r::IntegrationTest
 
     assert_response 400
     assert_equal(
-      { 'errors' => ['param is missing or the value is empty: toggl_ids'] },
+      { 'errors' => [ActionController::ParameterMissing.new(:toggl_ids).message] },
       @response.parsed_body
     )
   end
@@ -63,7 +63,7 @@ class T2rImportControllerTest < T2r::IntegrationTest
 
     assert_response 400
     assert_equal(
-      { 'errors' => ['param is missing or the value is empty: time_entry'] },
+      { 'errors' => [ActionController::ParameterMissing.new(:time_entry).message] },
       @response.parsed_body
     )
   end

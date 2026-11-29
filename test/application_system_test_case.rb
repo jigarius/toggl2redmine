@@ -22,19 +22,16 @@ module T2r
       Setting.rest_api_enabled = '1'
     end
 
-    # Leave a clean browser for the next test: no remembered options (the page
-    # saves e.g. duration rounding in local storage) and no session. Capybara's
-    # own cleanup can miss the app's cookies with a remote browser, leaving the
-    # user logged in for the next test. This runs before Capybara's reset
-    # (which moves the browser to a blank page) and after Rails takes its
-    # failure screenshot.
-    def before_teardown
-      super
-    ensure
-      if page.current_url.start_with?('http')
-        page.execute_script('window.localStorage.clear()')
-        page.driver.browser.manage.delete_all_cookies
-      end
+    # Start every test with a clean browser: no session and no remembered
+    # options (the page saves e.g. duration rounding in local storage).
+    # Cleaning up after a test isn't reliable: requests the page still has in
+    # flight can set the session cookie again after it was deleted. Cookies and
+    # storage can only be cleared on the app's own origin, so first open a
+    # static file there (Redmine's public/404.html), which has no session.
+    setup do
+      visit '/404.html'
+      page.driver.browser.manage.delete_all_cookies
+      page.execute_script('window.localStorage.clear()')
     end
 
     protected

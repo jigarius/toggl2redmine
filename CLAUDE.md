@@ -127,7 +127,10 @@ built on Redmine's `ApplicationSystemTestCase` (Capybara + Selenium). They drive
 break Capybara's session reset). The browser hits a test server in the same process, so `use_toggl_service`
 works for them too. Redmine's plain `redmine:plugins:test` includes `test/system`, so run units,
 integration and system as separate tasks. Gotchas: a Toggl row's fields stay disabled until its
-checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`).
+checkbox is ticked, and activity dropdowns load asynchronously (see `select_for_import`). The base class
+clears cookies and local storage at the **start** of each test (via Redmine's static
+`/404.html`): cleaning up at the end loses a race with the page's in-flight requests, which can set
+the session cookie again and leave the next test logged in.
 
 ## Translations
 

@@ -7,9 +7,9 @@ class TogglOptionsTest < T2r::SystemTestCase
   DAY = '2012-11-03'
   NEXT_DAY = '2012-11-04'
 
-  WORK = 'Working in the work workspace'
-  HOBBY = 'Working in the hobby workspace'
-  NEXT_DAY_WORK = 'Working on the next day'
+  COMMENT_WORK = 'Working in the work workspace'
+  COMMENT_HOBBY = 'Working in the hobby workspace'
+  COMMENT_NEXT_DAY = 'Working on the next day'
 
   setup do
     save_toggl_api_token(users(:jsmith), '0123456789abcdef0123456789abcdef')
@@ -19,39 +19,39 @@ class TogglOptionsTest < T2r::SystemTestCase
   test 'changing the date loads the entries for that date' do
     use_sample_toggl_service
     visit "/toggl2redmine##{DAY}"
-    assert_selector :xpath, toggl_row_xpath(WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_WORK)
 
     find('#date').set(Date.parse(NEXT_DAY))
     find('#btn-apply-filters').click
 
-    assert_selector :xpath, toggl_row_xpath(NEXT_DAY_WORK)
-    assert_no_selector :xpath, toggl_row_xpath(WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_NEXT_DAY)
+    assert_no_selector :xpath, toggl_row_xpath(COMMENT_WORK)
     assert_equal "##{NEXT_DAY}", page.evaluate_script('window.location.hash')
   end
 
   test 'choosing a workspace shows only its entries' do
     use_sample_toggl_service
     visit "/toggl2redmine##{DAY}"
-    assert_selector :xpath, toggl_row_xpath(WORK)
-    assert_selector :xpath, toggl_row_xpath(HOBBY)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_HOBBY)
 
     find('#advanced-options legend').click
     select 'Hobby', from: 'toggl-workspace-id'
     find('#btn-apply-filters').click
 
-    assert_no_selector :xpath, toggl_row_xpath(WORK)
-    assert_selector :xpath, toggl_row_xpath(HOBBY)
+    assert_no_selector :xpath, toggl_row_xpath(COMMENT_WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_HOBBY)
   end
 
   test 'the default activity is preselected for every entry' do
     use_sample_toggl_service
     visit "/toggl2redmine##{DAY}"
-    assert_selector :xpath, toggl_row_xpath(WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_WORK)
 
     select 'Other', from: 'default-activity-id'
     find('#btn-apply-filters').click
 
-    [WORK, HOBBY].each do |comment|
+    [COMMENT_WORK, COMMENT_HOBBY].each do |comment|
       within(:xpath, toggl_row_xpath(comment)) do
         assert_selector('select[data-property=activity_id] option:checked', text: 'Other')
       end
@@ -61,14 +61,14 @@ class TogglOptionsTest < T2r::SystemTestCase
   test 'applied options are remembered and reset discards unapplied changes' do
     use_sample_toggl_service
     visit "/toggl2redmine##{DAY}"
-    assert_selector :xpath, toggl_row_xpath(WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_WORK)
 
     select 'Other', from: 'default-activity-id'
     find('#advanced-options legend').click
     select 'Round up', from: 'rounding-method'
     fill_in 'rounding-value', with: '15'
     find('#btn-apply-filters').click
-    assert_selector :xpath, toggl_row_xpath(WORK)
+    assert_selector :xpath, toggl_row_xpath(COMMENT_WORK)
 
     # Applied options survive a reload.
     page.refresh
@@ -103,11 +103,11 @@ class TogglOptionsTest < T2r::SystemTestCase
           TogglFakeService.workspace(id: 9002, name: 'Hobby')
         ],
         time_entries: [
-          TogglFakeService.time_entry(id: 401, description: "##{open_issue} #{WORK}", start: "#{DAY} 09:00",
+          TogglFakeService.time_entry(id: 401, description: "##{open_issue} #{COMMENT_WORK}", start: "#{DAY} 09:00",
                                       minutes: 30, workspace_id: 9001),
-          TogglFakeService.time_entry(id: 402, description: "##{open_issue} #{HOBBY}", start: "#{DAY} 10:00",
+          TogglFakeService.time_entry(id: 402, description: "##{open_issue} #{COMMENT_HOBBY}", start: "#{DAY} 10:00",
                                       minutes: 45, workspace_id: 9002),
-          TogglFakeService.time_entry(id: 403, description: "##{open_issue} #{NEXT_DAY_WORK}",
+          TogglFakeService.time_entry(id: 403, description: "##{open_issue} #{COMMENT_NEXT_DAY}",
                                       start: "#{NEXT_DAY} 09:00", minutes: 20, workspace_id: 9001)
         ]
       )

@@ -22,11 +22,19 @@ module T2r
       Setting.rest_api_enabled = '1'
     end
 
-    # The page saves its options (e.g. duration rounding) in the browser's
-    # local storage; clear it so that one test's options don't leak into the
-    # next.
-    teardown do
-      page.execute_script('window.localStorage.clear()') if page.current_url.start_with?('http')
+    # Leave a clean browser for the next test: no remembered options (the page
+    # saves e.g. duration rounding in local storage) and no session. Capybara's
+    # own cleanup can miss the app's cookies with a remote browser, leaving the
+    # user logged in for the next test. This runs before Capybara's reset
+    # (which moves the browser to a blank page) and after Rails takes its
+    # failure screenshot.
+    def before_teardown
+      super
+    ensure
+      if page.current_url.start_with?('http')
+        page.execute_script('window.localStorage.clear()')
+        page.driver.browser.manage.delete_all_cookies
+      end
     end
 
     protected

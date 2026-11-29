@@ -87,8 +87,9 @@ Rubocop config is `.rubocop.yml` (max line length 120, most Metrics cops disable
     is shared. `TogglApiService` is the real one (`Net::HTTP`, Toggl Track API v9, basic auth with
     the token); controllers get it from `T2rBaseController#toggl_service`.
   - `TogglTimeEntry` – parses the Toggl description (`#123 comment` or `Tracker #123 comment`) into
-    `issue_id` and `comments`; status is `running` (negative duration), `imported` (has a
-    mapping), or `pending`.
+    `issue_id` and `comments`; without an issue ID, the whole description becomes the comment (the
+    entry is then invalid, but recognizable). Status is `running` (negative duration), `imported`
+    (has a mapping), or `pending`.
   - `TogglTimeEntryGroup` – groups entries by `key` = `issue_id:downcased comments:status`, which is
     how many Toggl entries collapse into one Redmine entry.
   - `TogglMapping` – the only plugin-owned table (`toggl_mappings`): Toggl ID → Redmine time entry.

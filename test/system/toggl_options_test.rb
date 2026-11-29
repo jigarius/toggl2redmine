@@ -85,7 +85,7 @@ class TogglOptionsTest < T2r::SystemTestCase
   end
 
   test 'Toggl errors are shown on the page' do
-    use_toggl_service(TogglFakeService.failing(code: '403', body: 'Incorrect username and/or password'))
+    use_toggl_service(TogglFakeService.with_error(code: '403', body: 'Incorrect username and/or password'))
     visit "/toggl2redmine##{DAY}"
 
     assert_selector '.flash.error', text: 'Incorrect username and/or password'

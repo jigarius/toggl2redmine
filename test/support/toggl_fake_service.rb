@@ -22,9 +22,9 @@
 #     ]
 #   )
 #
-# To simulate Toggl failing, e.g. for an invalid API token:
+# To simulate a Toggl error, e.g. for an invalid API token:
 #
-#   fake = TogglFakeService.failing(code: '403', body: 'Incorrect username and/or password')
+#   fake = TogglFakeService.with_error(code: '403', body: 'Incorrect username and/or password')
 class TogglFakeService < TogglService
   DEFAULT_WORKSPACE_ID = 9001
 
@@ -56,24 +56,25 @@ class TogglFakeService < TogglService
   # A Toggl response, as passed along with a TogglService::Error.
   Response = Struct.new(:code, :body)
 
-  # Builds a fake that fails like Toggl does, e.g. for an invalid API token.
-  def self.failing(code: '403', body: 'Incorrect username and/or password')
-    new(failure: Response.new(code, body))
+  # Builds a fake that answers every request with an error, like Toggl does
+  # e.g. for an invalid API token.
+  def self.with_error(code: '403', body: 'Incorrect username and/or password')
+    new(error: Response.new(code, body))
   end
 
-  def initialize(workspaces: [], time_entries: [], failure: nil)
+  def initialize(workspaces: [], time_entries: [], error: nil)
     super()
 
     @workspaces = workspaces
     @time_entries = time_entries
-    @failure = failure
+    @error = error
   end
 
   protected
 
   # Like Toggl, only returns entries that start within the given range.
   def fetch_time_entries(start_date:, end_date:)
-    fail_if_failing
+    raise_error_if_any
     range = start_date..end_date
     entries = @time_entries.select { |entry| range.cover?(Time.zone.parse(entry['start'])) }
 
@@ -81,16 +82,16 @@ class TogglFakeService < TogglService
   end
 
   def fetch_workspaces
-    fail_if_failing
+    raise_error_if_any
     copy(@workspaces)
   end
 
   private
 
-  def fail_if_failing
-    return unless @failure
+  def raise_error_if_any
+    return unless @error
 
-    raise Error.new("Toggl error: #{@failure.body}.", nil, @failure)
+    raise Error.new("Toggl error: #{@error.body}.", nil, @error)
   end
 
   # Returns a fresh copy with string keys, just like a parsed Toggl response.

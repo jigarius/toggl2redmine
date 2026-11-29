@@ -96,8 +96,8 @@ class TogglFakeServiceTest < T2r::TestCase
     assert(entries.first.running?)
   end
 
-  test '.failing raises errors like TogglApiService does' do
-    fake = TogglFakeService.failing(code: '403', body: 'Incorrect username and/or password')
+  test '.with_error raises errors like TogglApiService does' do
+    fake = TogglFakeService.with_error(code: '403', body: 'Incorrect username and/or password')
 
     error = assert_raises(TogglService::Error) { fake.load_workspaces }
     assert_equal('403', error.response.code)

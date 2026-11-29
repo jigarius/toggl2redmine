@@ -40,11 +40,20 @@ module T2r
 
     # Asserts the status of a Toggl row: :success or :error, and the label
     # shown in its status column, e.g. "Imported", "Failed" or "Invalid".
+    # Also checks the status icon: a check mark, or a warning for errors.
     def assert_toggl_row(comment, status:, label:)
       assert_selector(:xpath, "#{toggl_row_xpath(comment)}[contains(@class, 't2r-#{status}')]")
       within(:xpath, toggl_row_xpath(comment)) do
         assert_selector('td.status', text: label)
+        assert_icon('td.status', status == :success ? 'checked' : 'warning')
       end
+    end
+
+    # Asserts that the element shows an icon from Redmine's SVG icon sprite,
+    # e.g. "checked" or "help".
+    def assert_icon(selector, icon)
+      assert_selector("#{selector} svg.icon-svg")
+      assert_selector("#{selector} svg.icon-svg use[href$='#icon--#{icon}']", visible: :all)
     end
 
     # Ticks a row for import and chooses its activity.

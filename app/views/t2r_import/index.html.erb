@@ -2,7 +2,8 @@
 
 <form id="filter-form" class="t2r-form">
   <fieldset class="collapsible" id="basic-options">
-    <legend onclick="toggleFieldset(this);" class="icon icon-expended">
+    <legend onclick="toggleFieldset(this);" class="icon icon-expanded">
+      <%= sprite_icon('angle-down') %>
       <%= t 't2r.label_basic_options' %></legend>
     </legend>
     <div>
@@ -43,6 +44,7 @@
   </fieldset>
   <fieldset class="collapsible collapsed" id="advanced-options">
     <legend onclick="toggleFieldset(this);" class="icon icon-collapsed">
+      <%= sprite_icon('angle-right', rtl: true) %>
       <%= t 't2r.label_advanced_options' %></legend>
     <div style="display: none;">
       <table class="t2r-options-table">
@@ -80,12 +82,12 @@
   </fieldset>
   <p class="buttons">
     <a aria-role="button" href="#" id="btn-apply-filters"
-       class="icon icon-checked"><%= t :button_apply %></a>
+       class="icon icon-checked"><%= sprite_icon('checked', t(:button_apply)) %></a>
     <a aria-role="button" href="#" id="btn-reset-filters"
-       class="icon icon-reload"><%= t :button_reset %></a>
+       class="icon icon-reload"><%= sprite_icon('reload', t(:button_reset)) %></a>
     <a aria-role="button" href="https://github.com/jigarius/toggl2redmine#usage"
        target="_blank" id="btn-help" class="icon icon-help"
-       title="<%= t 't2r.tooltip_help' %>"><%= t 'label_help' %></a>
+       title="<%= t 't2r.tooltip_help' %>"><%= sprite_icon('help', t('label_help')) %></a>
     <input type="submit" hidden="hidden" />
   </p>
 </form>
@@ -136,7 +138,7 @@
         <th class="activity"><%= t :label_activity %></th>
         <th class="hours">
           <span class="icon icon-help" title="<%= t 't2r.tooltip_hours_column_header' %>"
-                data-t2r-widget="Tooltip"><%= t 't2r.label_hour_plural' %></span>
+                data-t2r-widget="Tooltip"><%= sprite_icon('help', t('t2r.label_hour_plural')) %></span>
         </th>
       </tr>
     </thead>
@@ -164,6 +166,7 @@
     const T2R_REDMINE_API_KEY = '<%= @user.api_key %>';
     const T2R_TRANSLATIONS = <%= @translations.to_json.html_safe %>;
     const T2R_BUTTON_ACTIONS = '<%= link_to_context_menu %>';
+    const T2R_ICON_SPRITE = '<%= j asset_path(sprite_source('checked')) %>';
   </script>
   <%= javascript_include_tag "t2r.js", :type => "module", :plugin => 'toggl2redmine' %>
 <% end %>

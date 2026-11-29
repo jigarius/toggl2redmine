@@ -44,6 +44,12 @@ class TogglImportTest < T2r::SystemTestCase
     log_user('jsmith', 'jsmith')
     visit "/toggl2redmine##{DAY}"
 
+    # Icons come from Redmine's SVG icon sprite.
+    assert_icon('#btn-apply-filters', 'checked')
+    assert_icon('#btn-reset-filters', 'reload')
+    assert_icon('#btn-help', 'help')
+    assert_icon('#toggl-report th.hours', 'help')
+
     # Time already logged on Redmine for the day.
     within('#redmine-report') do
       assert_selector 'tr.time-entry', count: redmine_entries_before

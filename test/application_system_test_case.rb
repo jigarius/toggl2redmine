@@ -22,6 +22,13 @@ module T2r
       Setting.rest_api_enabled = '1'
     end
 
+    # The page saves its options (e.g. duration rounding) in the browser's
+    # local storage; clear it so that one test's options don't leak into the
+    # next.
+    teardown do
+      page.execute_script('window.localStorage.clear()') if page.current_url.start_with?('http')
+    end
+
     protected
 
     def save_toggl_api_token(user, token)
@@ -54,6 +61,23 @@ module T2r
     def assert_icon(selector, icon)
       assert_selector("#{selector} svg.icon-svg")
       assert_selector("#{selector} svg.icon-svg use[href$='#icon--#{icon}']", visible: :all)
+    end
+
+    # The hours field of a Toggl row.
+    def toggl_hours_field(comment)
+      find(:xpath, "#{toggl_row_xpath(comment)}//input[@data-property='hours']")
+    end
+
+    # Asserts the hours shown for a Toggl row, e.g. "01:30". Waits for the
+    # value, since rows are re-rendered when options change.
+    def assert_toggl_hours(comment, hours)
+      actual = nil
+      page.document.synchronize do
+        actual = toggl_hours_field(comment).value
+        raise Capybara::ExpectationNotMet unless actual == hours
+      end
+    rescue Capybara::ExpectationNotMet
+      flunk("Expected the hours of '#{comment}' to be #{hours}, but they are #{actual.inspect}.")
     end
 
     # Ticks a row for import and chooses its activity.

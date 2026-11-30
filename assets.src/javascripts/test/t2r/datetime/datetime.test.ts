@@ -23,7 +23,7 @@ describe('class t2r.datetime.DateTime', () => {
     for (const entry of entries) {
       expect(() => {
         datetime.DateTime.fromString(entry)
-      }).to.throw(`Invalid date: ${entry}`)
+      }).to.throw(Error, `Invalid date: ${entry}`)
     }
   })
 

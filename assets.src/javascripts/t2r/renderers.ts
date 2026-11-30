@@ -102,7 +102,7 @@ export function renderTogglRow(data: models.TogglTimeEntry): JQuery<HTMLElement>
       break;
 
     default:
-      throw `Unrecognized status: ${data.status}.`
+      throw new Error(`Unrecognized status: ${data.status}.`)
   }
 
   if (statusLabel) {

@@ -295,7 +295,7 @@ class FilterForm {
             break
 
           default:
-            throw `Unexpected field: ${name}`
+            throw new Error(`Unexpected field: ${name}`)
         }
       })
   }

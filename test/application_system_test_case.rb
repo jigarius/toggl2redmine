@@ -22,6 +22,18 @@ module T2r
       Setting.rest_api_enabled = '1'
     end
 
+    # Start every test with a clean browser: no session and no remembered
+    # options (the page saves e.g. duration rounding in local storage).
+    # Cleaning up after a test isn't reliable: requests the page still has in
+    # flight can set the session cookie again after it was deleted. Cookies and
+    # storage can only be cleared on the app's own origin, so first open a
+    # static file there (Redmine's public/404.html), which has no session.
+    setup do
+      visit '/404.html'
+      page.driver.browser.manage.delete_all_cookies
+      page.execute_script('window.localStorage.clear()')
+    end
+
     protected
 
     def save_toggl_api_token(user, token)
@@ -45,6 +57,16 @@ module T2r
       within(:xpath, toggl_row_xpath(comment)) do
         assert_selector('td.status', text: label)
       end
+    end
+
+    # The checkbox that selects a Toggl row for import.
+    def toggl_checkbox(comment)
+      find(:xpath, "#{toggl_row_xpath(comment)}//input[contains(@class, 'cb-import')]")
+    end
+
+    # The hours field of a Toggl row.
+    def toggl_hours_field(comment)
+      find(:xpath, "#{toggl_row_xpath(comment)}//input[@data-property='hours']")
     end
 
     # Ticks a row for import and chooses its activity.
